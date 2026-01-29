@@ -1,0 +1,30 @@
+{
+    "id": "Python-IOT",
+    "name": "Sistema Domótico con Reconocimiento Gestual",
+    "description": "Sistema de domótica que utiliza visión por computadora para controlar dispositivos inteligentes mediante reconocimiento de gestos de mano. La aplicación captura gestos a través de la cámara web y los traduce en comandos para controlar luces, puertas y ventiladores conectados a un ESP32.",
+    "technologies": [
+        "Python",
+        "OpenCV",
+        "MediaPipe",
+        "ESP32",
+        "Relés",
+        "HTTP Requests",
+        "Computer Vision"
+    ],
+    "features": [
+        "Reconocimiento de gestos de mano en tiempo real",
+        "Control de múltiples dispositivos (luces, puertas, ventiladores)",
+        "Interfaz visual con feedback del estado de los dispositivos",
+        "Comunicación con microcontrolador ESP32 vía HTTP",
+        "Alternativa GUI con Tkinter para control manual",
+        "Detección de gestos específicos para diferentes comandos"
+    ],
+    "thumbnailUrl": "/images/projects/python-iot.png",
+    "category": "IoT",
+    "year": 2024,
+    "links": {
+        "github": "https://github.com/Erick-Zam/Python-IOT",
+        "live": null
+    },
+    "detailedDescription": "Este sistema de domótica utiliza la biblioteca MediaPipe para reconocer gestos de manos y OpenCV para procesar imágenes de la cámara en tiempo real. Cada gesto específico (como puño cerrado, dedos extendidos, etc.) activa diferentes comandos que se envían a un ESP32 mediante peticiones HTTP. El microcontrolador controla relés conectados a dispositivos como luces, cerraduras eléctricas y ventiladores. El sistema incluye feedback visual que muestra el estado actual de cada dispositivo y también ofrece interfaces alternativas mediante una aplicación Tkinter o una página web simple para control desde cualquier navegador."
+}

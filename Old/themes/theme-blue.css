@@ -1,0 +1,12 @@
+/* Theme: Bright Blue */
+:root{
+  --bg: #ffffff;
+  --card-bg: #ffffff;
+  --primary: #33b7ff; /* brand-500 */
+  --primary-600: #1ea3ff;
+  --accent: #66caff; /* brand-400 */
+  --text: #083a80; /* brand-900 */
+}
+
+/* utility example */
+.theme-sample .btn-primary{ background: var(--primary); color: white; }
