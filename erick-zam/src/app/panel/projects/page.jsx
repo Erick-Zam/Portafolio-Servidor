@@ -1,0 +1,518 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import axios from "axios";
+import { Plus, Trash2, Edit2, X, Upload, Save, Eye, Layers } from "lucide-react";
+
+export default function ProjectsPanel() {
+    const [projects, setProjects] = useState([]);
+    const [filteredProjects, setFilteredProjects] = useState([]);
+    const [isFormVisible, setIsFormVisible] = useState(false);
+    const [searchTerm, setSearchTerm] = useState("");
+    const [isEditing, setIsEditing] = useState(false);
+    const [editId, setEditId] = useState(null);
+    const [loading, setLoading] = useState(false);
+    const [previewImage, setPreviewImage] = useState(null);
+
+    const initialFormState = {
+        title: "",
+        description: "",
+        category: "Web Development",
+        year: new Date().getFullYear().toString(),
+        technologies: "",
+        image: null,
+        features: [],
+        architecture: { frontend: "", backend: "", database: "" },
+        hardware: { microcontroller: "", sensors: "", connectivity: "" }
+    };
+
+    const [formData, setFormData] = useState(initialFormState);
+    const [featuresList, setFeaturesList] = useState([]);
+
+    const API_URL = process.env.NEXT_PUBLIC_API_URL ? `${process.env.NEXT_PUBLIC_API_URL}/projects` : "http://localhost:3001/projects";
+
+    useEffect(() => {
+        fetchProjects();
+    }, []);
+
+    useEffect(() => {
+        if (!searchTerm) {
+            setFilteredProjects(projects);
+        } else {
+            const lowerString = searchTerm.toLowerCase();
+            const filtered = projects.filter(p =>
+                p.title.toLowerCase().includes(lowerString) ||
+                p.category?.toLowerCase().includes(lowerString) ||
+                p.description?.toLowerCase().includes(lowerString)
+            );
+            setFilteredProjects(filtered);
+        }
+    }, [searchTerm, projects]);
+
+    const fetchProjects = async () => {
+        try {
+            const res = await axios.get(API_URL);
+            setProjects(res.data);
+            setFilteredProjects(res.data);
+        } catch (error) {
+            console.error("Error fetching projects", error);
+        }
+    };
+
+    const handleEdit = (project) => {
+        setIsEditing(true);
+        setIsFormVisible(true);
+        setEditId(project._id);
+
+        setFormData({
+            title: project.title,
+            description: project.description,
+            category: project.category || "Web Development",
+            year: project.year || new Date().getFullYear().toString(),
+            technologies: project.technologies ? project.technologies.join(", ") : "",
+            image: null,
+            architecture: {
+                frontend: project.architecture?.frontend || "",
+                backend: project.architecture?.backend || "",
+                database: project.architecture?.database || ""
+            },
+            hardware: {
+                microcontroller: project.hardware?.microcontroller || "",
+                sensors: Array.isArray(project.hardware?.sensors) ? project.hardware.sensors.join(", ") : (project.hardware?.sensors || ""),
+                connectivity: project.hardware?.connectivity || ""
+            }
+        });
+
+        setFeaturesList(project.features || []);
+        setPreviewImage(project.imageUrl);
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // ... handleFeatureAdd, handleFeatureChange, handleFeatureRemove omitted for brevity, logic remains same but needs to be included ...
+    const handleFeatureAdd = () => {
+        setFeaturesList([...featuresList, { title: "", description: "" }]);
+    };
+
+    const handleFeatureChange = (index, field, value) => {
+        const newFeatures = [...featuresList];
+        newFeatures[index][field] = value;
+        setFeaturesList(newFeatures);
+    };
+
+    const handleFeatureRemove = (index) => {
+        setFeaturesList(featuresList.filter((_, i) => i !== index));
+    };
+
+    const handleCancel = () => {
+        setIsEditing(false);
+        setEditId(null);
+        setFormData(initialFormState);
+        setFeaturesList([]);
+        setPreviewImage(null);
+        setIsFormVisible(false);
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setLoading(true);
+
+        const data = new FormData();
+        data.append("title", formData.title);
+        data.append("description", formData.description);
+        data.append("category", formData.category);
+        data.append("year", formData.year);
+
+        const techArray = formData.technologies.split(",").map(t => t.trim()).filter(t => t);
+        techArray.forEach(t => data.append("technologies[]", t));
+
+        data.append("architecture[frontend]", formData.architecture.frontend);
+        data.append("architecture[backend]", formData.architecture.backend);
+        data.append("architecture[database]", formData.architecture.database);
+
+        data.append("hardware[microcontroller]", formData.hardware.microcontroller);
+        data.append("hardware[connectivity]", formData.hardware.connectivity);
+        const sensorsArray = formData.hardware.sensors.split(",").map(s => s.trim()).filter(s => s);
+        sensorsArray.forEach(s => data.append("hardware[sensors][]", s));
+
+        data.append("features", JSON.stringify(featuresList));
+
+        if (formData.image) {
+            data.append("image", formData.image);
+        }
+
+        try {
+            if (isEditing) {
+                await axios.patch(`${API_URL}/${editId}`, data, {
+                    headers: { "Content-Type": "multipart/form-data" },
+                });
+                alert("Proyecto actualizado!");
+            } else {
+                await axios.post(API_URL, data, {
+                    headers: { "Content-Type": "multipart/form-data" },
+                });
+                alert("Proyecto creado!");
+            }
+            handleCancel();
+            fetchProjects();
+        } catch (error) {
+            console.error("Error saving project", error);
+            alert("Error al guardar. Verifica la consola.");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleDelete = async (id) => {
+        if (!confirm("¿Seguro que deseas eliminar este proyecto?")) return;
+        try {
+            await axios.delete(`${API_URL}/${id}`);
+            fetchProjects();
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    return (
+        <div className="space-y-8 max-w-7xl mx-auto pb-20">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b pb-4 gap-4">
+                <div>
+                    <h2 className="text-3xl font-bold tracking-tight">Gestión de Proyectos</h2>
+                    <p className="text-muted-foreground text-sm mt-1">Administra tu portafolio desde aquí.</p>
+                </div>
+
+                <div className="flex items-center gap-3 w-full sm:w-auto">
+                    <div className="relative flex-1 sm:w-64">
+                        <input
+                            type="text"
+                            placeholder="Buscar proyecto..."
+                            className="w-full h-10 pl-4 pr-10 rounded-lg border bg-background text-sm focus:ring-2 focus:ring-primary/20 outline-none"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                        <Layers className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    </div>
+                </div>
+            </div>
+
+            {/* Add/Edit Toggle Section */}
+            <div className="border rounded-2xl bg-card overflow-hidden shadow-sm">
+                <button
+                    onClick={() => setIsFormVisible(!isFormVisible)}
+                    className="w-full flex items-center justify-between p-6 hover:bg-muted/50 transition-colors text-left"
+                >
+                    <div className="flex items-center gap-3">
+                        <div className={`p-2 rounded-full ${isFormVisible ? 'bg-red-100 text-red-600' : 'bg-primary/10 text-primary'}`}>
+                            {isFormVisible ? <X className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+                        </div>
+                        <div>
+                            <h3 className="font-bold text-lg">{isEditing ? "Editando Proyecto" : "Agregar Nuevo Proyecto"}</h3>
+                            <p className="text-sm text-muted-foreground">
+                                {isFormVisible ? "Cierra este panel para descartar cambios." : "Haz clic para desplegar el formulario."}
+                            </p>
+                        </div>
+                    </div>
+                    <span className="text-sm font-medium text-muted-foreground">
+                        {isFormVisible ? "Contraer" : "Expandir"}
+                    </span>
+                </button>
+
+                {/* Form Area */}
+                {isFormVisible && (
+                    <div className="border-t bg-muted/10 animate-in slide-in-from-top-4 duration-300">
+                        <form onSubmit={handleSubmit} className="p-8 space-y-8">
+                            {/* Basic Info */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                                <div className="lg:col-span-2 space-y-2">
+                                    <label className="text-sm font-semibold">Título del Proyecto</label>
+                                    <input
+                                        required
+                                        type="text"
+                                        className="w-full rounded-lg border bg-background px-4 py-2.5 focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                                        placeholder="Ej. Sistema IoT de Monitoreo"
+                                        value={formData.title}
+                                        onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-sm font-semibold">Categoría</label>
+                                    <select
+                                        className="w-full rounded-lg border bg-background px-4 py-2.5 outline-none"
+                                        value={formData.category}
+                                        onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                                    >
+                                        <option>Web Development</option>
+                                        <option>Mobile App</option>
+                                        <option>IoT & Hardware</option>
+                                        <option>Data Science</option>
+                                        <option>Other</option>
+                                    </select>
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-sm font-semibold">Año</label>
+                                    <input
+                                        type="number"
+                                        className="w-full rounded-lg border bg-background px-4 py-2.5 outline-none"
+                                        value={formData.year}
+                                        onChange={(e) => setFormData({ ...formData, year: e.target.value })}
+                                    />
+                                </div>
+
+                                <div className="lg:col-span-4 space-y-2">
+                                    <label className="text-sm font-semibold">Descripción Corta (Resumen)</label>
+                                    <textarea
+                                        required
+                                        className="w-full rounded-lg border bg-background px-4 py-3 h-24 focus:ring-2 focus:ring-primary/20 outline-none resize-none transition-all"
+                                        placeholder="Descripción breve que aparece en las tarjetas..."
+                                        value={formData.description}
+                                        onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                                    />
+                                </div>
+
+                                <div className="lg:col-span-4 space-y-2">
+                                    <label className="text-sm font-semibold">Tecnologías (Separadas por comas)</label>
+                                    <input
+                                        type="text"
+                                        className="w-full rounded-lg border bg-background px-4 py-2.5 focus:ring-2 focus:ring-primary/20 outline-none font-mono text-sm"
+                                        placeholder="React, Node.js, MongoDB, MQTT, Arduino..."
+                                        value={formData.technologies}
+                                        onChange={(e) => setFormData({ ...formData, technologies: e.target.value })}
+                                    />
+                                    <p className="text-xs text-muted-foreground">Estas se convertirán en etiquetas visuales.</p>
+                                </div>
+                            </div>
+
+                            <div className="border-t pt-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
+                                {/* Architecture */}
+                                <div className="space-y-4">
+                                    <h4 className="font-bold flex items-center gap-2"><Layers className="w-4 h-4" /> Arquitectura de Software</h4>
+                                    <div className="p-4 rounded-xl border bg-background/50 space-y-4">
+                                        <div>
+                                            <label className="text-xs font-bold uppercase text-muted-foreground">Frontend</label>
+                                            <input
+                                                type="text"
+                                                className="w-full mt-1 rounded-md border bg-background px-3 py-2 text-sm"
+                                                placeholder="Ej. Next.js 14, TailwindCSS"
+                                                value={formData.architecture.frontend}
+                                                onChange={(e) => setFormData({ ...formData, architecture: { ...formData.architecture, frontend: e.target.value } })}
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="text-xs font-bold uppercase text-muted-foreground">Backend</label>
+                                            <input
+                                                type="text"
+                                                className="w-full mt-1 rounded-md border bg-background px-3 py-2 text-sm"
+                                                placeholder="Ej. NestJS, Express"
+                                                value={formData.architecture.backend}
+                                                onChange={(e) => setFormData({ ...formData, architecture: { ...formData.architecture, backend: e.target.value } })}
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="text-xs font-bold uppercase text-muted-foreground">Base de Datos</label>
+                                            <input
+                                                type="text"
+                                                className="w-full mt-1 rounded-md border bg-background px-3 py-2 text-sm"
+                                                placeholder="Ej. MongoDB Atlas, PostgreSQL"
+                                                value={formData.architecture.database}
+                                                onChange={(e) => setFormData({ ...formData, architecture: { ...formData.architecture, database: e.target.value } })}
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Hardware */}
+                                <div className="space-y-4">
+                                    <h4 className="font-bold flex items-center gap-2 text-orange-500"><Layers className="w-4 h-4" /> Hardware / IoT (Opcional)</h4>
+                                    <div className="p-4 rounded-xl border bg-background/50 space-y-4">
+                                        <div>
+                                            <label className="text-xs font-bold uppercase text-muted-foreground">Microcontrolador</label>
+                                            <input
+                                                type="text"
+                                                className="w-full mt-1 rounded-md border bg-background px-3 py-2 text-sm"
+                                                placeholder="Ej. ESP32, Arduino Uno"
+                                                value={formData.hardware.microcontroller}
+                                                onChange={(e) => setFormData({ ...formData, hardware: { ...formData.hardware, microcontroller: e.target.value } })}
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="text-xs font-bold uppercase text-muted-foreground">Sensores (Sep. por comas)</label>
+                                            <input
+                                                type="text"
+                                                className="w-full mt-1 rounded-md border bg-background px-3 py-2 text-sm"
+                                                placeholder="Ej. DHT11, HC-SR04"
+                                                value={formData.hardware.sensors}
+                                                onChange={(e) => setFormData({ ...formData, hardware: { ...formData.hardware, sensors: e.target.value } })}
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="text-xs font-bold uppercase text-muted-foreground">Conectividad</label>
+                                            <input
+                                                type="text"
+                                                className="w-full mt-1 rounded-md border bg-background px-3 py-2 text-sm"
+                                                placeholder="Ej. WiFi, Bluetooth LE, LoRaWAN"
+                                                value={formData.hardware.connectivity}
+                                                onChange={(e) => setFormData({ ...formData, hardware: { ...formData.hardware, connectivity: e.target.value } })}
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Features Dynamic List */}
+                            <div className="border-t pt-8">
+                                <div className="flex items-center justify-between mb-4">
+                                    <h4 className="font-bold">Características Clave (Features)</h4>
+                                    <button type="button" onClick={handleFeatureAdd} className="bg-secondary hover:bg-secondary/80 text-foreground px-3 py-1 rounded-md text-sm font-medium flex items-center gap-1 transition-colors">
+                                        <Plus className="w-4 h-4" /> Agregar Feature
+                                    </button>
+                                </div>
+
+                                <div className="grid md:grid-cols-2 gap-4">
+                                    {featuresList.map((feature, idx) => (
+                                        <div key={idx} className="relative p-4 rounded-xl border dashed border-muted-foreground/30 bg-muted/20 hover:bg-muted/40 transition-colors group">
+                                            <button
+                                                type="button"
+                                                onClick={() => handleFeatureRemove(idx)}
+                                                className="absolute top-2 right-2 p-1.5 text-muted-foreground hover:text-red-500 hover:bg-red-100 rounded-md transition-all opacity-0 group-hover:opacity-100"
+                                            >
+                                                <X className="w-4 h-4" />
+                                            </button>
+                                            <input
+                                                type="text"
+                                                placeholder="Título (Ej. Autenticación Biométrica)"
+                                                className="w-full mb-2 bg-transparent border-b border-transparent hover:border-muted-foreground/30 focus:border-primary focus:outline-none font-semibold placeholder:text-muted-foreground/50 transition-colors"
+                                                value={feature.title}
+                                                onChange={(e) => handleFeatureChange(idx, 'title', e.target.value)}
+                                            />
+                                            <textarea
+                                                placeholder="Descripción detallada de la característica..."
+                                                className="w-full bg-transparent text-sm text-muted-foreground resize-none focus:outline-none placeholder:text-muted-foreground/30"
+                                                rows={2}
+                                                value={feature.description}
+                                                onChange={(e) => handleFeatureChange(idx, 'description', e.target.value)}
+                                            />
+                                        </div>
+                                    ))}
+                                    {featuresList.length === 0 && (
+                                        <div className="col-span-full py-8 text-center border-2 border-dashed border-muted rounded-xl text-muted-foreground text-sm">
+                                            No hay características agregadas aún.
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Image Upload */}
+                            <div className="border-t pt-8">
+                                <h4 className="font-bold mb-4">Imagen del Proyecto</h4>
+                                <div className="flex items-start gap-8">
+                                    <div className="flex-1">
+                                        <label className="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed border-muted rounded-xl cursor-pointer hover:bg-muted/30 hover:border-primary/50 transition-all">
+                                            <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                                                <Upload className="w-8 h-8 mb-2 text-muted-foreground" />
+                                                <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Click para subir</span> o arrastrar y soltar</p>
+                                                <p className="text-xs text-muted-foreground">PNG, JPG or WEBP (MAX. 5MB)</p>
+                                            </div>
+                                            <input
+                                                type="file"
+                                                className="hidden"
+                                                accept="image/*"
+                                                onChange={(e) => {
+                                                    const file = e.target.files[0];
+                                                    if (file) {
+                                                        setFormData({ ...formData, image: file });
+                                                        setPreviewImage(URL.createObjectURL(file));
+                                                    }
+                                                }}
+                                            />
+                                        </label>
+                                    </div>
+
+                                    {/* Preview */}
+                                    <div className="w-64 h-40 rounded-xl bg-black/90 border relative overflow-hidden flex items-center justify-center shrink-0 shadow-lg">
+                                        {previewImage ? (
+                                            <img src={previewImage} alt="Preview" className="w-full h-full object-cover" />
+                                        ) : (
+                                            <div className="text-muted-foreground text-xs flex flex-col items-center">
+                                                <Eye className="w-6 h-6 mb-1 opacity-50" />
+                                                Sin Imagen
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Actions */}
+                            <div className="flex justify-end pt-4 gap-4">
+                                {isEditing && (
+                                    <button
+                                        type="button"
+                                        onClick={handleCancel}
+                                        className="px-8 py-3 rounded-full border bg-background hover:bg-muted font-medium transition-colors"
+                                    >
+                                        Cancelar
+                                    </button>
+                                )}
+                                <button
+                                    disabled={loading}
+                                    className="bg-primary text-primary-foreground px-8 py-3 rounded-full hover:opacity-90 font-bold shadow-lg shadow-primary/25 flex items-center gap-2 transition-all hover:scale-105 active:scale-95"
+                                >
+                                    {loading ? "Procesando..." : <><Save className="w-5 h-5" /> {isEditing ? "Actualizar Proyecto" : "Guardar Proyecto"}</>}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                )}
+            </div>
+
+            {/* List */}
+            <div>
+                <h3 className="text-2xl font-bold mt-12 mb-6">Proyectos Existentes ({filteredProjects.length})</h3>
+                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    {filteredProjects.map((project) => (
+                        <div key={project._id} className="group relative rounded-2xl border bg-card overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300">
+                            <div className="relative h-48 overflow-hidden bg-muted">
+                                {project.imageUrl && (
+                                    <img src={project.imageUrl} alt={project.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                                )}
+                                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-4 backdrop-blur-[2px]">
+                                    <button
+                                        onClick={() => handleEdit(project)}
+                                        className="p-3 bg-white text-black rounded-full hover:scale-110 transition-transform shadow-xl"
+                                        title="Editar"
+                                    >
+                                        <Edit2 className="w-5 h-5" />
+                                    </button>
+                                    <button
+                                        onClick={() => handleDelete(project._id)}
+                                        className="p-3 bg-red-500 text-white rounded-full hover:scale-110 transition-transform shadow-xl"
+                                        title="Eliminar"
+                                    >
+                                        <Trash2 className="w-5 h-5" />
+                                    </button>
+                                </div>
+                            </div>
+                            <div className="p-5">
+                                <div className="flex justify-between items-start mb-2">
+                                    <h4 className="font-bold text-lg leading-tight group-hover:text-primary transition-colors">{project.title}</h4>
+                                    <span className="text-xs bg-secondary px-2 py-1 rounded-full font-medium">{project.category}</span>
+                                </div>
+                                <p className="text-muted-foreground text-sm line-clamp-2 mb-4">{project.description}</p>
+                                <div className="flex flex-wrap gap-1">
+                                    {project.technologies?.slice(0, 3).map((t, i) => (
+                                        <span key={i} className="text-[10px] bg-muted px-2 py-0.5 rounded border">{t}</span>
+                                    ))}
+                                    {project.technologies?.length > 3 && (
+                                        <span className="text-[10px] text-muted-foreground pl-1">+{project.technologies.length - 3}</span>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                    {filteredProjects.length === 0 && (
+                        <p className="col-span-full py-10 text-center text-muted-foreground">No se encontraron proyectos.</p>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+}

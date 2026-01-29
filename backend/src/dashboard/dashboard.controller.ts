@@ -1,0 +1,164 @@
+import { Controller, Get } from '@nestjs/common';
+import * as os from 'os';
+import { exec } from 'child_process';
+import { promisify } from 'util';
+import axios from 'axios';
+
+const execAsync = promisify(exec);
+
+// Global state for historical charts (resets on server restart)
+const statsHistory: any[] = [];
+const MAX_HISTORY = 20;
+
+@Controller('dashboard')
+export class DashboardController {
+
+    @Get('stats')
+    async getStats() {
+        const platform = os.platform();
+        let totalMem = os.totalmem();
+        let freeMem = os.freemem();
+        let memUsage = 0;
+
+        // More accurate RAM for Linux (accounting for buffers/cache)
+        if (platform === 'linux') {
+            try {
+                const { stdout } = await execAsync("free -b | grep Mem:");
+                const parts = stdout.split(/\s+/);
+                const total = parseInt(parts[1]);
+                const available = parseInt(parts[6]); // Available is usually better than Free
+                const used = total - available;
+                memUsage = Math.round((used / total) * 100);
+                totalMem = total;
+            } catch (e) {
+                memUsage = Math.round(((totalMem - freeMem) / totalMem) * 100);
+            }
+        } else {
+            memUsage = Math.round(((totalMem - freeMem) / totalMem) * 100);
+        }
+
+        // CPU Usage
+        let cpuUsage = 0;
+        if (platform === 'linux') {
+            const loadAvg = os.loadavg()[0];
+            const cores = os.cpus().length;
+            cpuUsage = Math.min(Math.round((loadAvg / cores) * 100), 100);
+        } else {
+            const cpus = os.cpus();
+            let totalIdle = 0, totalTick = 0;
+            cpus.forEach(cpu => {
+                for (const type in cpu.times) {
+                    totalTick += cpu.times[type];
+                }
+                totalIdle += cpu.times.idle;
+            });
+            cpuUsage = Math.round(100 - (100 * totalIdle / totalTick));
+        }
+
+        // Storage Check
+        let storageRaw = { used: '0', total: '0', percent: 0 };
+        if (platform === 'linux') {
+            try {
+                const { stdout } = await execAsync("df -h / | tail -1 | awk '{print $3 \"|\" $2 \"|\" $5}'");
+                const [used, total, percent] = stdout.trim().replace('%', '').split('|');
+                storageRaw = { used, total, percent: parseInt(percent) };
+            } catch (e) {
+                console.error("Storage check failed", e);
+            }
+        } else {
+            try {
+                const { stdout } = await execAsync('powershell "Get-PSDrive C | Select-Object Used, @{Name=\'Total\';Expression={$_.Used + $_.Free}} | ConvertTo-Json"');
+                const disk = JSON.parse(stdout);
+                const usedGb = (disk.Used / 1e9).toFixed(1);
+                const totalGb = (disk.Total / 1e9).toFixed(1);
+                const percent = Math.round((disk.Used / disk.Total) * 100);
+                storageRaw = { used: usedGb + 'GB', total: totalGb + 'GB', percent };
+            } catch (e) { }
+        }
+
+        const currentStat = {
+            cpu: cpuUsage,
+            memory: memUsage,
+            disk: storageRaw.percent,
+            time: new Date().toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' })
+        };
+
+        // Add to history
+        statsHistory.push(currentStat);
+        if (statsHistory.length > MAX_HISTORY) statsHistory.shift();
+
+        return {
+            ...currentStat,
+            uptime: this.getUptime(),
+            status: 'operational',
+            storage: `${storageRaw.used} / ${storageRaw.total}`,
+            storagePercent: storageRaw.percent,
+            history: statsHistory
+        };
+    }
+
+    private getUptime() {
+        const uptime = os.uptime();
+        const days = Math.floor(uptime / (3600 * 24));
+        const hours = Math.floor((uptime % (3600 * 24)) / 3600);
+        const minutes = Math.floor((uptime % 3600) / 60);
+        return `${days}d ${hours}h ${minutes}m`;
+    }
+
+    @Get('logs')
+    getLogs() {
+        return [
+            { time: '10:42 AM', type: 'success', message: 'Backup completed successfully' },
+            { time: '09:30 AM', type: 'info', message: 'New user profile update' },
+            { time: '08:15 AM', type: 'warning', message: 'High API latency detected' },
+        ];
+    }
+
+    @Get('containers')
+    async getContainers() {
+        const portainerUrl = process.env.PORTAINER_URL;
+        const portainerToken = process.env.PORTAINER_TOKEN;
+        const endpointId = process.env.PORTAINER_ENDPOINT_ID || '3';
+
+        // Try Portainer API if configured
+        if (portainerUrl && portainerToken) {
+            try {
+                const response = await axios.get(`${portainerUrl}/api/endpoints/${endpointId}/docker/containers/json`, {
+                    headers: { 'X-API-Key': portainerToken }
+                });
+
+                return response.data.map(c => ({
+                    id: c.Id.substring(0, 12),
+                    name: c.Names[0].replace(/^\//, ''),
+                    status: c.Status,
+                    state: c.State
+                }));
+            } catch (error) {
+                console.error("Portainer API failed, falling back to local docker", error.message);
+            }
+        }
+
+        // Fallback to local Docker CLI
+        const platform = os.platform();
+        if (platform !== 'linux') {
+            return [
+                { id: 'dev-1', name: 'Frontend (Dev Módo)', status: 'Up 2 hours', state: 'running' },
+                { id: 'dev-2', name: 'Backend (Dev Módo)', status: 'Up 2 hours', state: 'running' }
+            ];
+        }
+
+        try {
+            const { stdout } = await execAsync('docker ps --format "{{.ID}}|{{.Names}}|{{.Status}}|{{.State}}"');
+            const lines = stdout.trim().split('\n');
+            if (!lines[0]) return [];
+
+            return lines.map(line => {
+                const [id, name, status, state] = line.split('|');
+                return { id, name, status, state };
+            });
+        } catch (e) {
+            console.error("Docker command failed", e);
+            return [];
+        }
+    }
+}
