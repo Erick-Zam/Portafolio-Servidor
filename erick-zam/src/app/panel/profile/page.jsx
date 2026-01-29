@@ -79,15 +79,19 @@ export default function ProfilePanel() {
 
                         <div className="relative group w-40 h-40 mb-6">
                             <div className="w-full h-full rounded-full overflow-hidden border-4 border-muted shadow-xl bg-muted">
-                                {(previews.profileImage || profile.profileImageUrl) ? (
+                                {(previews.profileImage || (profile.profileImageUrl && !profile.profileImageUrl.includes('undefined'))) ? (
                                     <img
                                         src={previews.profileImage || profile.profileImageUrl}
                                         alt="Profile Preview"
                                         className="w-full h-full object-cover"
+                                        onError={(e) => {
+                                            e.target.onerror = null;
+                                            e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(profile.fullName || 'User')}&background=random`;
+                                        }}
                                     />
                                 ) : (
                                     <div className="w-full h-full flex items-center justify-center text-muted-foreground text-4xl font-bold bg-muted">
-                                        {profile.fullName?.charAt(0) || "U"}
+                                        {profile.fullName ? profile.fullName.charAt(0) : "U"}
                                     </div>
                                 )}
                             </div>
@@ -127,7 +131,7 @@ export default function ProfilePanel() {
                                 />
                             </label>
 
-                            {profile.cvUrl && (
+                            {profile.cvUrl && !profile.cvUrl.includes('undefined') && (
                                 <div className="flex items-center justify-between text-sm p-3 bg-secondary/50 rounded-lg">
                                     <span className="font-medium text-muted-foreground">CV Actual:</span>
                                     <a
