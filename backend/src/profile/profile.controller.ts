@@ -44,6 +44,15 @@ export class ProfileController {
       updateData.cvUrl = `${hostUrl}/uploads/profile/${files.cv[0].filename}`;
     }
 
+    // Parse socialLinks if it comes as a string (FormData)
+    if (updateData.socialLinks && typeof updateData.socialLinks === 'string') {
+      try {
+        updateData.socialLinks = JSON.parse(updateData.socialLinks);
+      } catch (e) {
+        console.error("Error parsing socialLinks", e);
+      }
+    }
+
     if (!currentProfile) {
       throw new Error("Profile not found");
     }

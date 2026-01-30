@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 
 export default function ProfilePanel() {
-    const [profile, setProfile] = useState({ fullName: '', bio: '', profession: '', profileImageUrl: '', cvUrl: '' });
+    const [profile, setProfile] = useState({ fullName: '', bio: '', profession: '', profileImageUrl: '', cvUrl: '', socialLinks: {} });
     const [files, setFiles] = useState({ profileImage: null, cv: null });
     const [previews, setPreviews] = useState({ profileImage: null });
     const [loading, setLoading] = useState(false);
@@ -45,6 +45,7 @@ export default function ProfilePanel() {
         formData.append('fullName', profile.fullName);
         formData.append('bio', profile.bio);
         formData.append('profession', profile.profession);
+        formData.append('socialLinks', JSON.stringify(profile.socialLinks || {}));
         if (files.profileImage) formData.append('profileImage', files.profileImage);
         if (files.cv) formData.append('cv', files.cv);
 
@@ -185,6 +186,52 @@ export default function ProfilePanel() {
                                 value={profile.bio}
                                 onChange={(e) => setProfile({ ...profile, bio: e.target.value })}
                             />
+                        </div>
+
+                        {/* Social Links Section */}
+                        <div className="pt-4 border-t">
+                            <h3 className="font-semibold text-lg mb-4">Redes Sociales</h3>
+                            <div className="space-y-4">
+                                <div className="space-y-2">
+                                    <label className="text-sm font-medium">GitHub URL</label>
+                                    <input
+                                        type="url"
+                                        className="w-full h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
+                                        placeholder="https://github.com/tu-usuario"
+                                        value={profile.socialLinks?.github || ''}
+                                        onChange={(e) => setProfile({
+                                            ...profile,
+                                            socialLinks: { ...profile.socialLinks, github: e.target.value }
+                                        })}
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-sm font-medium">LinkedIn URL</label>
+                                    <input
+                                        type="url"
+                                        className="w-full h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
+                                        placeholder="https://linkedin.com/in/tu-usuario"
+                                        value={profile.socialLinks?.linkedin || ''}
+                                        onChange={(e) => setProfile({
+                                            ...profile,
+                                            socialLinks: { ...profile.socialLinks, linkedin: e.target.value }
+                                        })}
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-sm font-medium">Email de Contacto</label>
+                                    <input
+                                        type="email"
+                                        className="w-full h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
+                                        placeholder="contacto@ejemplo.com"
+                                        value={profile.socialLinks?.email || ''}
+                                        onChange={(e) => setProfile({
+                                            ...profile,
+                                            socialLinks: { ...profile.socialLinks, email: e.target.value }
+                                        })}
+                                    />
+                                </div>
+                            </div>
                         </div>
                     </div>
 

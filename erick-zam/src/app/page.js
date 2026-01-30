@@ -149,7 +149,7 @@ export default function Home() {
 
               <div className="flex flex-wrap justify-center lg:justify-start items-center gap-3 lg:gap-4 mt-4 w-full">
                 <a
-                  href={profile?.githubUrl}
+                  href={profile?.socialLinks?.github || "#"}
                   target="_blank"
                   className="flex items-center gap-2 px-4 lg:px-6 py-3 bg-muted hover:bg-primary/10 hover:text-primary transition-all duration-300 rounded-none border border-transparent hover:border-primary/50 text-xs lg:text-sm font-bold tracking-wider"
                 >
@@ -157,7 +157,7 @@ export default function Home() {
                   GITHUB
                 </a>
                 <a
-                  href={profile?.linkedinUrl}
+                  href={profile?.socialLinks?.linkedin || "#"}
                   target="_blank"
                   className="flex items-center gap-2 px-4 lg:px-6 py-3 bg-muted hover:bg-primary/10 hover:text-primary transition-all duration-300 rounded-none border border-transparent hover:border-primary/50 text-xs lg:text-sm font-bold tracking-wider"
                 >
@@ -165,7 +165,7 @@ export default function Home() {
                   LINKEDIN
                 </a>
                 <a
-                  href="mailto:admin@erickvillon.dev"
+                  href={`mailto:${profile?.socialLinks?.email || "admin@erickvillon.dev"}`}
                   className="flex items-center gap-2 px-4 lg:px-6 py-3 bg-muted hover:bg-primary/10 hover:text-primary transition-all duration-300 rounded-none border border-transparent hover:border-primary/50 text-xs lg:text-sm font-bold tracking-wider"
                 >
                   <Mail className="w-4 h-4 lg:w-5 lg:h-5" />
@@ -364,9 +364,9 @@ export default function Home() {
             &copy; {new Date().getFullYear()} Erick Villon. All rights reserved.
           </p>
           <div className="flex gap-4">
-            <a href="#" className="text-muted-foreground hover:text-foreground transition-colors"><Github className="w-5 h-5" /></a>
-            <a href="#" className="text-muted-foreground hover:text-foreground transition-colors"><Linkedin className="w-5 h-5" /></a>
-            <a href="#" className="text-muted-foreground hover:text-foreground transition-colors"><Twitter className="w-5 h-5" /></a>
+            <a href={profile?.socialLinks?.github || "#"} className="text-muted-foreground hover:text-foreground transition-colors"><Github className="w-5 h-5" /></a>
+            <a href={profile?.socialLinks?.linkedin || "#"} className="text-muted-foreground hover:text-foreground transition-colors"><Linkedin className="w-5 h-5" /></a>
+            <a href={`mailto:${profile?.socialLinks?.email || ""}`} className="text-muted-foreground hover:text-foreground transition-colors"><Mail className="w-5 h-5" /></a>
           </div>
         </div>
       </footer>
