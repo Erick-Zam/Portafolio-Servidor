@@ -14,12 +14,13 @@ export default function PanelPage() {
 
     useEffect(() => {
         const fetchData = async () => {
+            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
             try {
                 const [profileRes, projectsRes, statsRes, logsRes] = await Promise.all([
-                    axios.get('http://localhost:3001/profile').catch(() => ({ data: {} })),
-                    axios.get('http://localhost:3001/projects').catch(() => ({ data: [] })),
-                    axios.get('http://localhost:3001/dashboard/stats').catch(() => ({ data: {} })),
-                    axios.get('http://localhost:3001/dashboard/logs').catch(() => ({ data: [] }))
+                    axios.get(`${API_URL}/profile`).catch(() => ({ data: {} })),
+                    axios.get(`${API_URL}/projects`).catch(() => ({ data: [] })),
+                    axios.get(`${API_URL}/dashboard/stats`).catch(() => ({ data: {} })),
+                    axios.get(`${API_URL}/dashboard/logs`).catch(() => ({ data: [] }))
                 ]);
 
                 setStats({

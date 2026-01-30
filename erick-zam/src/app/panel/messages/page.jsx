@@ -11,7 +11,8 @@ export default function MessagesPage() {
     const fetchMessages = async () => {
         try {
             const token = Cookies.get('token');
-            const res = await axios.get("http://localhost:3001/messages", {
+            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+            const res = await axios.get(`${API_URL}/messages`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             setMessages(res.data);
@@ -29,7 +30,8 @@ export default function MessagesPage() {
     const markAsRead = async (id) => {
         try {
             const token = Cookies.get('token');
-            await axios.patch(`http://localhost:3001/messages/${id}/read`, {}, {
+            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+            await axios.patch(`${API_URL}/messages/${id}/read`, {}, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             fetchMessages();
@@ -42,7 +44,8 @@ export default function MessagesPage() {
         if (!confirm("¿Estás seguro de eliminar este mensaje?")) return;
         try {
             const token = Cookies.get('token');
-            await axios.delete(`http://localhost:3001/messages/${id}`, {
+            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+            await axios.delete(`${API_URL}/messages/${id}`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             fetchMessages();

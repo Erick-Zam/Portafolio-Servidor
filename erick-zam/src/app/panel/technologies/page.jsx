@@ -11,6 +11,7 @@ export default function TechnologiesPage() {
     const [currentTech, setCurrentTech] = useState({ name: '', category: 'Frontend', icon: '' });
 
     const categories = ['Frontend', 'Backend', 'Data & Persistence', 'DevOps & Tools', 'IoT'];
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 
     useEffect(() => {
         fetchTechnologies();
@@ -18,7 +19,7 @@ export default function TechnologiesPage() {
 
     const fetchTechnologies = async () => {
         try {
-            const res = await axios.get('http://localhost:3001/technologies');
+            const res = await axios.get(`${API_URL}/technologies`);
             setTechnologies(res.data);
         } catch (error) {
             console.error("Failed to fetch technologies", error);
@@ -30,7 +31,7 @@ export default function TechnologiesPage() {
     const handleDelete = async (id) => {
         if (!confirm('Are you sure?')) return;
         try {
-            await axios.delete(`http://localhost:3001/technologies/${id}`);
+            await axios.delete(`${API_URL}/technologies/${id}`);
             setTechnologies(technologies.filter(t => t._id !== id));
         } catch (error) {
             console.error("Error deleting", error);
@@ -61,12 +62,12 @@ export default function TechnologiesPage() {
 
             let res;
             if (currentTech._id) {
-                res = await axios.put(`http://localhost:3001/technologies/${currentTech._id}`, formData, {
+                res = await axios.put(`${API_URL}/technologies/${currentTech._id}`, formData, {
                     headers: { 'Content-Type': 'multipart/form-data' }
                 });
                 setTechnologies(technologies.map(t => t._id === currentTech._id ? res.data : t));
             } else {
-                res = await axios.post('http://localhost:3001/technologies', formData, {
+                res = await axios.post(`${API_URL}/technologies`, formData, {
                     headers: { 'Content-Type': 'multipart/form-data' }
                 });
                 setTechnologies([...technologies, res.data]);
@@ -82,7 +83,7 @@ export default function TechnologiesPage() {
 
     const openEdit = (tech) => {
         setCurrentTech(tech);
-        setPreviewUrl(tech.icon && tech.icon.startsWith('/uploads') ? `http://localhost:3001${tech.icon}` : '');
+        setPreviewUrl(tech.icon && tech.icon.startsWith('/uploads') ? `${API_URL}${tech.icon}` : '');
         setSelectedFile(null);
         setIsEditing(true);
     };
@@ -182,7 +183,7 @@ export default function TechnologiesPage() {
                                             <div className="flex items-center gap-3">
                                                 <div className="p-2 bg-muted rounded-md text-foreground w-10 h-10 flex items-center justify-center">
                                                     {isImage ? (
-                                                        <img src={tech.icon.startsWith('/') ? `http://localhost:3001${tech.icon}` : tech.icon} alt={tech.name} className="w-6 h-6 object-contain" />
+                                                        <img src={tech.icon.startsWith('/') ? `${API_URL}${tech.icon}` : tech.icon} alt={tech.name} className="w-6 h-6 object-contain" />
                                                     ) : (
                                                         <Icon className="w-5 h-5" />
                                                     )}
