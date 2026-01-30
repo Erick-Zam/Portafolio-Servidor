@@ -22,8 +22,12 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import Swal from 'sweetalert2';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+
+// Protected containers that cannot be stopped or removed (only restarted/logs)
+const PROTECTED_CONTAINERS = ['portainer', 'Erick-Zam', 'mongo', 'mongo-db', 'backend', 'frontend'];
 
 // Isolated Chart Component ensuring mounting safety
 const ServerStatsChart = ({ data, dataKey, color, gradientId }) => {
@@ -95,15 +99,63 @@ export default function ServerPage() {
         }
     };
 
-    const handleContainerAction = async (id, action) => {
+    const handleContainerAction = async (id, action, containerName) => {
+        // Validation for protected containers
+        const isProtected = PROTECTED_CONTAINERS.some(name => containerName.toLowerCase().includes(name.toLowerCase()));
+
+        if (isProtected && (action === 'stop' || action === 'delete')) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Acción Bloqueada',
+                text: `El contenedor "${containerName}" es crítico para el sistema y no puede ser detenido o eliminado desde este panel.`,
+                background: '#09090b',
+                color: '#fff',
+                confirmButtonColor: '#3b82f6'
+            });
+            return;
+        }
+
+        // Confirmation Dialog
+        const result = await Swal.fire({
+            title: `¿${action === 'delete' ? 'Eliminar' : action === 'stop' ? 'Detener' : action === 'start' ? 'Iniciar' : 'Reiniciar'} contenedor?`,
+            text: `Vas a realizar la acción "${action}" sobre ${containerName}.`,
+            icon: action === 'delete' ? 'warning' : 'question',
+            showCancelButton: true,
+            confirmButtonColor: action === 'delete' ? '#ef4444' : '#3b82f6',
+            cancelButtonColor: '#71717a',
+            confirmButtonText: 'Sí, continuar',
+            cancelButtonText: 'Cancelar',
+            background: '#09090b',
+            color: '#fff'
+        });
+
+        if (!result.isConfirmed) return;
+
         setActionLoading(id);
         const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
         try {
             await axios.get(`${baseUrl}/dashboard/containers/${id}/${action}`);
+
+            Swal.fire({
+                icon: 'success',
+                title: 'Éxito',
+                text: `Acción "${action}" completada correctamente.`,
+                timer: 2000,
+                showConfirmButton: false,
+                background: '#09090b',
+                color: '#fff'
+            });
+
             await fetchData(); // Refresh list
         } catch (error) {
             console.error(`Error performing ${action}:`, error);
-            alert(`Error executing ${action}`);
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: `No se pudo ejecutar la acción: ${error.message}`,
+                background: '#09090b',
+                color: '#fff'
+            });
         } finally {
             setActionLoading(null);
         }
@@ -259,197 +311,205 @@ export default function ServerPage() {
                 </div>
             </div>
 
-            <div className="grid lg:grid-cols-3 gap-8">
-                {/* Docker Containers List */}
-                <div className="lg:col-span-2 space-y-4">
-                    <div className="flex items-center justify-between">
-                        <h3 className="text-xl font-bold flex items-center gap-2">
-                            <Container className="h-5 w-5 text-primary" />
-                            Contenedores Docker
-                        </h3>
-                        <span className="text-xs font-medium px-2 py-1 bg-muted rounded-md border">
-                            {containers.length} activos
-                        </span>
-                    </div>
+            {/* Docker Containers List - Full Width */}
+            <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                    <h3 className="text-xl font-bold flex items-center gap-2">
+                        <Container className="h-5 w-5 text-primary" />
+                        Contenedores Docker
+                    </h3>
+                    <span className="text-xs font-medium px-2 py-1 bg-muted rounded-md border">
+                        {containers.length} activos
+                    </span>
+                </div>
 
-                    <div className="rounded-2xl border bg-card overflow-hidden shadow-sm">
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-left">
-                                <thead className="bg-muted/50 border-b text-xs uppercase tracking-wider font-semibold text-muted-foreground">
-                                    <tr>
-                                        <th className="px-6 py-4">Nombre</th>
-                                        <th className="px-6 py-4">Estado</th>
-                                        <th className="px-6 py-4">Uptime / Status</th>
-                                        <th className="px-6 py-4">Acciones</th>
-                                        <th className="px-6 py-4 text-right">ID</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y">
-                                    {containers.length > 0 ? containers.map((container, i) => (
-                                        <tr key={i} className="hover:bg-muted/30 transition-colors group">
-                                            <td className="px-6 py-4">
-                                                <div className="flex items-center gap-3">
-                                                    <div className={cn(
-                                                        "w-2 h-2 rounded-full",
-                                                        container.state === 'running' ? "bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]" : "bg-red-500"
-                                                    )} />
-                                                    <span className="font-bold text-sm tracking-tight">{container.name}</span>
-                                                </div>
-                                            </td>
-                                            <td className="px-6 py-4">
-                                                <span className={cn(
-                                                    "px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border",
-                                                    container.state === 'running' ? "bg-green-500/10 text-green-600 border-green-500/20" : "bg-red-500/10 text-red-600 border-red-500/20"
-                                                )}>
-                                                    {container.state}
-                                                </span>
-                                            </td>
-                                            <td className="px-6 py-4 text-sm text-muted-foreground whitespace-nowrap">
-                                                {container.status}
-                                            </td>
-                                            <td className="px-6 py-4">
-                                                <div className="flex items-center gap-2">
-                                                    {container.state !== 'running' ? (
-                                                        <button
-                                                            onClick={() => handleContainerAction(container.id, 'start')}
-                                                            disabled={actionLoading === container.id}
-                                                            className="p-1.5 rounded-lg bg-green-500/10 text-green-600 hover:bg-green-500/20 transition-colors"
-                                                            title="Iniciar"
-                                                        >
-                                                            <Play className="h-4 w-4" />
-                                                        </button>
-                                                    ) : (
-                                                        <button
-                                                            onClick={() => handleContainerAction(container.id, 'stop')}
-                                                            disabled={actionLoading === container.id}
-                                                            className="p-1.5 rounded-lg bg-yellow-500/10 text-yellow-600 hover:bg-yellow-500/20 transition-colors"
-                                                            title="Detener"
-                                                        >
-                                                            <Square className="h-4 w-4 fill-current" />
-                                                        </button>
+                <div className="rounded-2xl border bg-card overflow-hidden shadow-sm">
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left">
+                            <thead className="bg-muted/50 border-b text-xs uppercase tracking-wider font-semibold text-muted-foreground">
+                                <tr>
+                                    <th className="px-6 py-4">Nombre</th>
+                                    <th className="px-6 py-4">Estado</th>
+                                    <th className="px-6 py-4">Uptime / Status</th>
+                                    <th className="px-6 py-4">Acciones</th>
+                                    <th className="px-6 py-4 text-right">ID</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y">
+                                {containers.length > 0 ? containers.map((container, i) => (
+                                    <tr key={i} className="hover:bg-muted/30 transition-colors group">
+                                        <td className="px-6 py-4">
+                                            <div className="flex items-center gap-3">
+                                                <div className={cn(
+                                                    "w-2 h-2 rounded-full",
+                                                    container.state === 'running' ? "bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]" : "bg-red-500"
+                                                )} />
+                                                <span className="font-bold text-sm tracking-tight">{container.name}</span>
+                                            </div>
+                                        </td>
+                                        <td className="px-6 py-4">
+                                            <span className={cn(
+                                                "px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border",
+                                                container.state === 'running' ? "bg-green-500/10 text-green-600 border-green-500/20" : "bg-red-500/10 text-red-600 border-red-500/20"
+                                            )}>
+                                                {container.state}
+                                            </span>
+                                        </td>
+                                        <td className="px-6 py-4 text-sm text-muted-foreground whitespace-nowrap">
+                                            {container.status}
+                                        </td>
+                                        <td className="px-6 py-4">
+                                            <div className="flex items-center gap-2">
+                                                {container.state !== 'running' ? (
+                                                    <button
+                                                        onClick={() => handleContainerAction(container.id, 'start', container.name)}
+                                                        disabled={actionLoading === container.id}
+                                                        className="p-1.5 rounded-lg bg-green-500/10 text-green-600 hover:bg-green-500/20 transition-colors"
+                                                        title="Iniciar"
+                                                    >
+                                                        <Play className="h-4 w-4" />
+                                                    </button>
+                                                ) : (
+                                                    <button
+                                                        onClick={() => handleContainerAction(container.id, 'stop', container.name)}
+                                                        disabled={actionLoading === container.id}
+                                                        className={cn("p-1.5 rounded-lg transition-colors",
+                                                            PROTECTED_CONTAINERS.some(name => container.name.toLowerCase().includes(name.toLowerCase()))
+                                                                ? "bg-gray-500/10 text-gray-500 cursor-not-allowed opacity-50"
+                                                                : "bg-yellow-500/10 text-yellow-600 hover:bg-yellow-500/20"
+                                                        )}
+                                                        title="Detener"
+                                                    >
+                                                        <Square className="h-4 w-4 fill-current" />
+                                                    </button>
+                                                )}
+                                                <button
+                                                    onClick={() => handleContainerAction(container.id, 'restart', container.name)}
+                                                    disabled={actionLoading === container.id}
+                                                    className="p-1.5 rounded-lg bg-blue-500/10 text-blue-600 hover:bg-blue-500/20 transition-colors"
+                                                    title="Reiniciar"
+                                                >
+                                                    <RefreshCcw className={cn("h-4 w-4", actionLoading === container.id && "animate-spin")} />
+                                                </button>
+                                                <button
+                                                    onClick={() => fetchLogs(container.id)}
+                                                    disabled={actionLoading === container.id}
+                                                    className="p-1.5 rounded-lg bg-slate-500/10 text-slate-600 hover:bg-slate-500/20 transition-colors"
+                                                    title="Ver Logs"
+                                                >
+                                                    <FileText className="h-4 w-4" />
+                                                </button>
+                                                <button
+                                                    onClick={() => {
+                                                        handleContainerAction(container.id, 'delete', container.name);
+                                                    }}
+                                                    disabled={actionLoading === container.id}
+                                                    className={cn("p-1.5 rounded-lg transition-colors",
+                                                        PROTECTED_CONTAINERS.some(name => container.name.toLowerCase().includes(name.toLowerCase()))
+                                                            ? "bg-gray-500/10 text-gray-500 cursor-not-allowed opacity-50"
+                                                            : "bg-red-500/10 text-red-600 hover:bg-red-500/20"
                                                     )}
-                                                    <button
-                                                        onClick={() => handleContainerAction(container.id, 'restart')}
-                                                        disabled={actionLoading === container.id}
-                                                        className="p-1.5 rounded-lg bg-blue-500/10 text-blue-600 hover:bg-blue-500/20 transition-colors"
-                                                        title="Reiniciar"
-                                                    >
-                                                        <RefreshCcw className={cn("h-4 w-4", actionLoading === container.id && "animate-spin")} />
-                                                    </button>
-                                                    <button
-                                                        onClick={() => fetchLogs(container.id)}
-                                                        disabled={actionLoading === container.id}
-                                                        className="p-1.5 rounded-lg bg-slate-500/10 text-slate-600 hover:bg-slate-500/20 transition-colors"
-                                                        title="Ver Logs"
-                                                    >
-                                                        <FileText className="h-4 w-4" />
-                                                    </button>
-                                                    <button
-                                                        onClick={() => {
-                                                            if (confirm('¿Estás seguro de eliminar este contenedor?')) handleContainerAction(container.id, 'delete');
-                                                        }}
-                                                        disabled={actionLoading === container.id}
-                                                        className="p-1.5 rounded-lg bg-red-500/10 text-red-600 hover:bg-red-500/20 transition-colors"
-                                                        title="Eliminar"
-                                                    >
-                                                        <Trash2 className="h-4 w-4" />
-                                                    </button>
-                                                </div>
-                                            </td>
-                                            <td className="px-6 py-4 text-right text-xs font-mono text-muted-foreground">
-                                                {container.id}
-                                            </td>
-                                        </tr>
-                                    )) : (
-                                        <tr>
-                                            <td colSpan="4" className="px-6 py-10 text-center text-muted-foreground italic">
-                                                No se encontraron contenedores corriendo o Docker no está accesible.
-                                            </td>
-                                        </tr>
-                                    )}
-                                </tbody>
-                            </table>
+                                                    title="Eliminar"
+                                                >
+                                                    <Trash2 className="h-4 w-4" />
+                                                </button>
+                                            </div>
+                                        </td>
+                                        <td className="px-6 py-4 text-right text-xs font-mono text-muted-foreground">
+                                            {container.id}
+                                        </td>
+                                    </tr>
+                                )) : (
+                                    <tr>
+                                        <td colSpan="4" className="px-6 py-10 text-center text-muted-foreground italic">
+                                            No se encontraron contenedores corriendo o Docker no está accesible.
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            {/* Bottom Grid: Alerts & Quick Access */}
+            <div className="grid md:grid-cols-2 gap-8">
+                {/* Alerts Section */}
+                <div className="rounded-2xl border p-6 space-y-4">
+                    <h3 className="font-bold text-lg flex items-center gap-2 text-red-500">
+                        <AlertCircle className="h-5 w-5" />
+                        Alertas
+                    </h3>
+                    <div className="space-y-3">
+                        {/* Dynamic Alerts */}
+                        {stats?.memory > 80 && (
+                            <div className="text-xs p-3 rounded-lg bg-red-500/5 border border-red-500/10 text-red-600 dark:text-red-400 flex items-start gap-2">
+                                <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                                <span>Uso crítico de RAM ({stats.memory}%). Considera detener contenedores innecesarios.</span>
+                            </div>
+                        )}
+                        {stats?.cpu > 80 && (
+                            <div className="text-xs p-3 rounded-lg bg-orange-500/5 border border-orange-500/10 text-orange-600 dark:text-orange-400 flex items-start gap-2">
+                                <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                                <span>Alta carga de CPU ({stats.cpu}%). El servidor puede responder lento.</span>
+                            </div>
+                        )}
+                        {stats?.disk > 90 && (
+                            <div className="text-xs p-3 rounded-lg bg-red-500/5 border border-red-500/10 text-red-600 dark:text-red-400 flex items-start gap-2">
+                                <HardDrive className="h-4 w-4 shrink-0 mt-0.5" />
+                                <span>Almacenamiento crítico ({stats.disk}%). Limpia volúmenes o logs antiguos.</span>
+                            </div>
+                        )}
+                        {containers.some(c => c.state !== 'running') && (
+                            <div className="text-xs p-3 rounded-lg bg-yellow-500/5 border border-yellow-500/10 text-yellow-600 dark:text-yellow-400 flex items-start gap-2">
+                                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                                <span>Hay contenedores detenidos. Revisa su estado.</span>
+                            </div>
+                        )}
+
+                        {/* Default safe state if nothing is wrong */}
+                        {stats?.memory <= 80 && stats?.cpu <= 80 && stats?.disk <= 90 && !containers.some(c => c.state !== 'running') && (
+                            <div className="text-xs p-3 rounded-lg bg-green-500/5 border border-green-500/10 text-green-600 dark:text-green-400 flex items-start gap-2">
+                                <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
+                                <span>Todos los sistemas operativos y funcionando correctamente.</span>
+                            </div>
+                        )}
+
+                        <div className="text-xs p-3 rounded-lg bg-blue-500/5 border border-blue-500/10 text-blue-600 dark:text-blue-400 flex items-start gap-2">
+                            <Activity className="h-4 w-4 shrink-0 mt-0.5" />
+                            <span>Conexión con el servidor estable (Latencia estimada: 42ms)</span>
                         </div>
                     </div>
                 </div>
 
-                {/* Quick Info & Actions */}
-                <div className="lg:col-span-1 space-y-6">
-                    <div className="rounded-2xl border bg-gradient-to-br from-indigo-500/5 to-purple-500/10 p-6 space-y-4">
-                        <h3 className="font-bold text-lg flex items-center gap-2">
-                            <Terminal className="h-5 w-5" />
-                            Acceso Directo
-                        </h3>
-                        <p className="text-sm text-muted-foreground">
-                            Para una gestión avanzada, logs detallados y consola SSH, utiliza el panel de Portainer.
-                        </p>
-                        <div className="space-y-2">
-                            <div className="p-3 bg-card border rounded-xl flex items-center justify-between hover:border-primary transition-colors cursor-pointer group" onClick={() => window.open('https://docker.erickvillon.dev', '_blank')}>
-                                <div className="flex items-center gap-3">
-                                    <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600">
-                                        <Container className="h-4 w-4" />
-                                    </div>
-                                    <span className="text-sm font-medium">Portainer UI</span>
+                {/* Quick Access Section */}
+                <div className="rounded-2xl border bg-gradient-to-br from-indigo-500/5 to-purple-500/10 p-6 space-y-4">
+                    <h3 className="font-bold text-lg flex items-center gap-2">
+                        <Terminal className="h-5 w-5" />
+                        Acceso Directo
+                    </h3>
+                    <p className="text-sm text-muted-foreground">
+                        Para una gestión avanzada, logs detallados y consola SSH, utiliza el panel de Portainer.
+                    </p>
+                    <div className="space-y-2">
+                        <div className="p-3 bg-card border rounded-xl flex items-center justify-between hover:border-primary transition-colors cursor-pointer group" onClick={() => window.open('https://docker.erickvillon.dev', '_blank')}>
+                            <div className="flex items-center gap-3">
+                                <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600">
+                                    <Container className="h-4 w-4" />
                                 </div>
-                                <ExternalLink className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                                <span className="text-sm font-medium">Portainer UI</span>
                             </div>
-
-                            <div className="p-3 bg-card border rounded-xl flex items-center justify-between hover:border-primary transition-colors cursor-pointer group">
-                                <div className="flex items-center gap-3">
-                                    <div className="w-8 h-8 rounded-lg bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-orange-600">
-                                        <Activity className="h-4 w-4" />
-                                    </div>
-                                    <span className="text-sm font-medium">Netdata Logs</span>
-                                </div>
-                                <span className="text-[10px] bg-muted px-1.5 py-0.5 rounded text-muted-foreground italic">Próximamente</span>
-                            </div>
+                            <ExternalLink className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
                         </div>
-                    </div>
 
-                    <div className="rounded-2xl border p-6 space-y-4">
-                        <h3 className="font-bold text-lg flex items-center gap-2 text-red-500">
-                            <AlertCircle className="h-5 w-5" />
-                            Alertas
-                        </h3>
-                        <div className="space-y-3">
-                            {/* Dynamic Alerts */}
-                            {stats?.memory > 80 && (
-                                <div className="text-xs p-3 rounded-lg bg-red-500/5 border border-red-500/10 text-red-600 dark:text-red-400 flex items-start gap-2">
-                                    <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
-                                    <span>Uso crítico de RAM ({stats.memory}%). Considera detener contenedores innecesarios.</span>
+                        <div className="p-3 bg-card border rounded-xl flex items-center justify-between hover:border-primary transition-colors cursor-pointer group">
+                            <div className="flex items-center gap-3">
+                                <div className="w-8 h-8 rounded-lg bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-orange-600">
+                                    <Activity className="h-4 w-4" />
                                 </div>
-                            )}
-                            {stats?.cpu > 80 && (
-                                <div className="text-xs p-3 rounded-lg bg-orange-500/5 border border-orange-500/10 text-orange-600 dark:text-orange-400 flex items-start gap-2">
-                                    <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
-                                    <span>Alta carga de CPU ({stats.cpu}%). El servidor puede responder lento.</span>
-                                </div>
-                            )}
-                            {stats?.disk > 90 && (
-                                <div className="text-xs p-3 rounded-lg bg-red-500/5 border border-red-500/10 text-red-600 dark:text-red-400 flex items-start gap-2">
-                                    <HardDrive className="h-4 w-4 shrink-0 mt-0.5" />
-                                    <span>Almacenamiento crítico ({stats.disk}%). Limpia volúmenes o logs antiguos.</span>
-                                </div>
-                            )}
-                            {containers.some(c => c.state !== 'running') && (
-                                <div className="text-xs p-3 rounded-lg bg-yellow-500/5 border border-yellow-500/10 text-yellow-600 dark:text-yellow-400 flex items-start gap-2">
-                                    <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                                    <span>Hay contenedores detenidos o con errores. Revisa su estado.</span>
-                                </div>
-                            )}
-
-                            {/* Default safe state if nothing is wrong */}
-                            {stats?.memory <= 80 && stats?.cpu <= 80 && stats?.disk <= 90 && !containers.some(c => c.state !== 'running') && (
-                                <div className="text-xs p-3 rounded-lg bg-green-500/5 border border-green-500/10 text-green-600 dark:text-green-400 flex items-start gap-2">
-                                    <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
-                                    <span>Todos los sistemas operativos y funcionando correctamente.</span>
-                                </div>
-                            )}
-
-                            <div className="text-xs p-3 rounded-lg bg-blue-500/5 border border-blue-500/10 text-blue-600 dark:text-blue-400 flex items-start gap-2">
-                                <Activity className="h-4 w-4 shrink-0 mt-0.5" />
-                                <span>Conexión con el servidor estable (Latencia estimada: 42ms)</span>
+                                <span className="text-sm font-medium">Netdata Logs</span>
                             </div>
+                            <span className="text-[10px] bg-muted px-1.5 py-0.5 rounded text-muted-foreground italic">Próximamente</span>
                         </div>
                     </div>
                 </div>
