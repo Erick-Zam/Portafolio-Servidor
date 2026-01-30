@@ -8,6 +8,12 @@ import rateLimit from 'express-rate-limit';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
+  app.enableCors({
+    origin: ['https://test.erickvillon.dev', 'http://localhost:3000', 'https://erickvillon.dev', 'http://165.227.10.239'],
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+    credentials: true,
+  });
+
   // Security Headers
   app.use(helmet({
     crossOriginResourcePolicy: { policy: "cross-origin" }, // Permite cargar imágenes desde otros dominios (frontend)
@@ -17,16 +23,10 @@ async function bootstrap() {
   app.use(
     rateLimit({
       windowMs: 15 * 60 * 1000, // 15 minutos
-      max: 100, // Limite de 100 peticiones por IP
+      max: 3000, // Aumentado para permitir polling del dashboard (aprox 3 req/seg)
       message: 'Too many requests from this IP, please try again after 15 minutes',
     }),
   );
-
-  app.enableCors({
-    origin: ['https://test.erickvillon.dev', 'http://localhost:3000', 'https://erickvillon.dev', 'http://165.227.10.239'],
-    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
-    credentials: true,
-  });
 
   app.useGlobalPipes(new ValidationPipe({
     whitelist: true,

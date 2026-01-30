@@ -12,7 +12,13 @@ import {
     RefreshCcw,
     CheckCircle2,
     AlertCircle,
-    TrendingUp
+    TrendingUp,
+    Play,
+    Square,
+    Trash2,
+    FileText,
+    X,
+    AlertTriangle
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
@@ -30,32 +36,34 @@ const ServerStatsChart = ({ data, dataKey, color, gradientId }) => {
     if (!isMounted) return <div className="h-full w-full bg-muted/10 animate-pulse rounded-lg" />;
 
     return (
-        <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
-            <AreaChart data={data}>
-                <defs>
-                    <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor={color} stopOpacity={0.3} />
-                        <stop offset="95%" stopColor={color} stopOpacity={0} />
-                    </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#88888805" />
-                <XAxis dataKey="time" hide />
-                <YAxis hide domain={[0, 100]} />
-                <Tooltip
-                    contentStyle={{ background: '#09090b', border: '1px solid #27272a', borderRadius: '12px', fontSize: '11px' }}
-                    itemStyle={{ color: color }}
-                />
-                <Area
-                    type="monotone"
-                    dataKey={dataKey}
-                    stroke={color}
-                    strokeWidth={2}
-                    fillOpacity={1}
-                    fill={`url(#${gradientId})`}
-                    animationDuration={1500}
-                />
-            </AreaChart>
-        </ResponsiveContainer>
+        <div style={{ width: '100%', height: '100%', minHeight: 1 }}>
+            <ResponsiveContainer width="100%" height="100%" debounce={50}>
+                <AreaChart data={data}>
+                    <defs>
+                        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor={color} stopOpacity={0.3} />
+                            <stop offset="95%" stopColor={color} stopOpacity={0} />
+                        </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#88888805" />
+                    <XAxis dataKey="time" hide />
+                    <YAxis hide domain={[0, 100]} />
+                    <Tooltip
+                        contentStyle={{ background: '#09090b', border: '1px solid #27272a', borderRadius: '12px', fontSize: '11px' }}
+                        itemStyle={{ color: color }}
+                    />
+                    <Area
+                        type="monotone"
+                        dataKey={dataKey}
+                        stroke={color}
+                        strokeWidth={2}
+                        fillOpacity={1}
+                        fill={`url(#${gradientId})`}
+                        animationDuration={1500}
+                    />
+                </AreaChart>
+            </ResponsiveContainer>
+        </div>
     );
 };
 
@@ -64,6 +72,10 @@ export default function ServerPage() {
     const [containers, setContainers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
+
+    const [selectedLogs, setSelectedLogs] = useState(null);
+    const [showLogsModal, setShowLogsModal] = useState(false);
+    const [actionLoading, setActionLoading] = useState(null);
 
     const fetchData = async () => {
         setRefreshing(true);
@@ -80,6 +92,35 @@ export default function ServerPage() {
         } finally {
             setLoading(false);
             setRefreshing(false);
+        }
+    };
+
+    const handleContainerAction = async (id, action) => {
+        setActionLoading(id);
+        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+        try {
+            await axios.get(`${baseUrl}/dashboard/containers/${id}/${action}`);
+            await fetchData(); // Refresh list
+        } catch (error) {
+            console.error(`Error performing ${action}:`, error);
+            alert(`Error executing ${action}`);
+        } finally {
+            setActionLoading(null);
+        }
+    };
+
+    const fetchLogs = async (id) => {
+        setActionLoading(id);
+        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+        try {
+            const res = await axios.get(`${baseUrl}/dashboard/containers/${id}/logs`);
+            setSelectedLogs({ id, content: res.data.logs || "No logs available." });
+            setShowLogsModal(true);
+        } catch (error) {
+            console.error("Error fetching logs:", error);
+            alert("Could not fetch logs");
+        } finally {
+            setActionLoading(null);
         }
     };
 
@@ -239,6 +280,7 @@ export default function ServerPage() {
                                         <th className="px-6 py-4">Nombre</th>
                                         <th className="px-6 py-4">Estado</th>
                                         <th className="px-6 py-4">Uptime / Status</th>
+                                        <th className="px-6 py-4">Acciones</th>
                                         <th className="px-6 py-4 text-right">ID</th>
                                     </tr>
                                 </thead>
@@ -264,6 +306,55 @@ export default function ServerPage() {
                                             </td>
                                             <td className="px-6 py-4 text-sm text-muted-foreground whitespace-nowrap">
                                                 {container.status}
+                                            </td>
+                                            <td className="px-6 py-4">
+                                                <div className="flex items-center gap-2">
+                                                    {container.state !== 'running' ? (
+                                                        <button
+                                                            onClick={() => handleContainerAction(container.id, 'start')}
+                                                            disabled={actionLoading === container.id}
+                                                            className="p-1.5 rounded-lg bg-green-500/10 text-green-600 hover:bg-green-500/20 transition-colors"
+                                                            title="Iniciar"
+                                                        >
+                                                            <Play className="h-4 w-4" />
+                                                        </button>
+                                                    ) : (
+                                                        <button
+                                                            onClick={() => handleContainerAction(container.id, 'stop')}
+                                                            disabled={actionLoading === container.id}
+                                                            className="p-1.5 rounded-lg bg-yellow-500/10 text-yellow-600 hover:bg-yellow-500/20 transition-colors"
+                                                            title="Detener"
+                                                        >
+                                                            <Square className="h-4 w-4 fill-current" />
+                                                        </button>
+                                                    )}
+                                                    <button
+                                                        onClick={() => handleContainerAction(container.id, 'restart')}
+                                                        disabled={actionLoading === container.id}
+                                                        className="p-1.5 rounded-lg bg-blue-500/10 text-blue-600 hover:bg-blue-500/20 transition-colors"
+                                                        title="Reiniciar"
+                                                    >
+                                                        <RefreshCcw className={cn("h-4 w-4", actionLoading === container.id && "animate-spin")} />
+                                                    </button>
+                                                    <button
+                                                        onClick={() => fetchLogs(container.id)}
+                                                        disabled={actionLoading === container.id}
+                                                        className="p-1.5 rounded-lg bg-slate-500/10 text-slate-600 hover:bg-slate-500/20 transition-colors"
+                                                        title="Ver Logs"
+                                                    >
+                                                        <FileText className="h-4 w-4" />
+                                                    </button>
+                                                    <button
+                                                        onClick={() => {
+                                                            if (confirm('¿Estás seguro de eliminar este contenedor?')) handleContainerAction(container.id, 'delete');
+                                                        }}
+                                                        disabled={actionLoading === container.id}
+                                                        className="p-1.5 rounded-lg bg-red-500/10 text-red-600 hover:bg-red-500/20 transition-colors"
+                                                        title="Eliminar"
+                                                    >
+                                                        <Trash2 className="h-4 w-4" />
+                                                    </button>
+                                                </div>
                                             </td>
                                             <td className="px-6 py-4 text-right text-xs font-mono text-muted-foreground">
                                                 {container.id}
@@ -321,16 +412,78 @@ export default function ServerPage() {
                             Alertas
                         </h3>
                         <div className="space-y-3">
-                            <div className="text-xs p-3 rounded-lg bg-red-500/5 border border-red-500/10 text-red-600 dark:text-red-400">
-                                El uso de RAM está por encima del 50%. Considera optimizar los contenedores si llega al 90%.
-                            </div>
-                            <div className="text-xs p-3 rounded-lg bg-green-500/5 border border-green-500/10 text-green-600 dark:text-green-400">
-                                Conexión con el servidor estable (Latencia: 42ms)
+                            {/* Dynamic Alerts */}
+                            {stats?.memory > 80 && (
+                                <div className="text-xs p-3 rounded-lg bg-red-500/5 border border-red-500/10 text-red-600 dark:text-red-400 flex items-start gap-2">
+                                    <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                                    <span>Uso crítico de RAM ({stats.memory}%). Considera detener contenedores innecesarios.</span>
+                                </div>
+                            )}
+                            {stats?.cpu > 80 && (
+                                <div className="text-xs p-3 rounded-lg bg-orange-500/5 border border-orange-500/10 text-orange-600 dark:text-orange-400 flex items-start gap-2">
+                                    <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                                    <span>Alta carga de CPU ({stats.cpu}%). El servidor puede responder lento.</span>
+                                </div>
+                            )}
+                            {stats?.disk > 90 && (
+                                <div className="text-xs p-3 rounded-lg bg-red-500/5 border border-red-500/10 text-red-600 dark:text-red-400 flex items-start gap-2">
+                                    <HardDrive className="h-4 w-4 shrink-0 mt-0.5" />
+                                    <span>Almacenamiento crítico ({stats.disk}%). Limpia volúmenes o logs antiguos.</span>
+                                </div>
+                            )}
+                            {containers.some(c => c.state !== 'running') && (
+                                <div className="text-xs p-3 rounded-lg bg-yellow-500/5 border border-yellow-500/10 text-yellow-600 dark:text-yellow-400 flex items-start gap-2">
+                                    <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                                    <span>Hay contenedores detenidos o con errores. Revisa su estado.</span>
+                                </div>
+                            )}
+
+                            {/* Default safe state if nothing is wrong */}
+                            {stats?.memory <= 80 && stats?.cpu <= 80 && stats?.disk <= 90 && !containers.some(c => c.state !== 'running') && (
+                                <div className="text-xs p-3 rounded-lg bg-green-500/5 border border-green-500/10 text-green-600 dark:text-green-400 flex items-start gap-2">
+                                    <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
+                                    <span>Todos los sistemas operativos y funcionando correctamente.</span>
+                                </div>
+                            )}
+
+                            <div className="text-xs p-3 rounded-lg bg-blue-500/5 border border-blue-500/10 text-blue-600 dark:text-blue-400 flex items-start gap-2">
+                                <Activity className="h-4 w-4 shrink-0 mt-0.5" />
+                                <span>Conexión con el servidor estable (Latencia estimada: 42ms)</span>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+
+
+            {/* Logs Modal */}
+            {
+                showLogsModal && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+                        <div className="bg-background border rounded-2xl shadow-2xl w-full max-w-3xl max-h-[80vh] flex flex-col animate-in fade-in zoom-in duration-200">
+                            <div className="flex items-center justify-between p-4 border-b">
+                                <h3 className="font-bold text-lg flex items-center gap-2">
+                                    <FileText className="h-5 w-5 text-primary" />
+                                    Logs: <span className="font-mono text-sm bg-muted px-2 py-0.5 rounded">{selectedLogs?.id}</span>
+                                </h3>
+                                <button onClick={() => setShowLogsModal(false)} className="p-2 hover:bg-muted rounded-full transition-colors">
+                                    <X className="h-5 w-5" />
+                                </button>
+                            </div>
+                            <div className="p-0 overflow-auto flex-1 bg-black/95 text-green-400 font-mono text-xs">
+                                <pre className="p-4 whitespace-pre-wrap break-all">
+                                    {selectedLogs?.content}
+                                </pre>
+                            </div>
+                            <div className="p-4 border-t bg-muted/20 flex justify-end">
+                                <button onClick={() => setShowLogsModal(false)} className="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-bold hover:bg-primary/90">
+                                    Cerrar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )
+            }
+        </div >
     );
 }

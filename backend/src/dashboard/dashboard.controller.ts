@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Param } from '@nestjs/common';
 import * as os from 'os';
 import { exec } from 'child_process';
 import { promisify } from 'util';
@@ -159,6 +159,84 @@ export class DashboardController {
         } catch (e) {
             console.error("Docker command failed", e);
             return [];
+        }
+    }
+    @Get('containers/:id/logs')
+    async getContainerLogs(@Param('id') id: string) {
+        // Validate ID to prevent Command Injection (only alphanumerics, underscores, dots, hyphens)
+        if (!/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(id)) {
+            return { logs: "Invalid container ID" };
+        }
+
+        const portainerUrl = process.env.PORTAINER_URL;
+        const portainerToken = process.env.PORTAINER_TOKEN;
+        const endpointId = process.env.PORTAINER_ENDPOINT_ID || '3';
+
+        if (portainerUrl && portainerToken) {
+            try {
+                const response = await axios.get(`${portainerUrl}/api/endpoints/${endpointId}/docker/containers/${id}/logs?stdout=1&stderr=1&tail=50&timestamps=0`, {
+                    headers: { 'X-API-Key': portainerToken },
+                    responseType: 'text' // Docker logs come as a stream/text usually
+                });
+                return { logs: response.data };
+            } catch (error) {
+                console.error("Portainer Logs failed", error.message);
+            }
+        }
+
+        try {
+            const { stdout, stderr } = await execAsync(`docker logs --tail 50 ${id}`);
+            return { logs: stdout || stderr };
+        } catch (e) {
+            return { logs: e.message };
+        }
+    }
+
+    @Get('containers/:id/:action')
+    async containerAction(@Param('id') id: string, @Param('action') action: 'start' | 'stop' | 'restart' | 'delete') {
+        if (!/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(id)) {
+            throw new Error("Invalid container ID");
+        }
+        const allowedActions = ['start', 'stop', 'restart', 'delete'];
+        if (!allowedActions.includes(action)) {
+            throw new Error("Invalid action - " + action);
+        }
+
+        const portainerUrl = process.env.PORTAINER_URL;
+        const portainerToken = process.env.PORTAINER_TOKEN;
+        const endpointId = process.env.PORTAINER_ENDPOINT_ID || '3';
+
+        // Map simplified actions to Docker API actions
+        const actionMap = {
+            'start': 'start',
+            'stop': 'stop',
+            'restart': 'restart',
+            'delete': 'remove' // 'remove' is for API, local uses 'rm'
+        };
+
+        if (portainerUrl && portainerToken) {
+            try {
+                if (action === 'delete') {
+                    await axios.delete(`${portainerUrl}/api/endpoints/${endpointId}/docker/containers/${id}?force=true`, {
+                        headers: { 'X-API-Key': portainerToken }
+                    });
+                } else {
+                    await axios.post(`${portainerUrl}/api/endpoints/${endpointId}/docker/containers/${id}/${actionMap[action]}`, {}, {
+                        headers: { 'X-API-Key': portainerToken }
+                    });
+                }
+                return { success: true };
+            } catch (error) {
+                console.error(`Portainer action ${action} failed`, error.message);
+            }
+        }
+
+        try {
+            const cmd = action === 'delete' ? `docker rm -f ${id}` : `docker ${action} ${id}`;
+            await execAsync(cmd);
+            return { success: true };
+        } catch (e) {
+            throw new Error(`Failed to execute ${action} on container ${id}: ${e.message}`);
         }
     }
 }
