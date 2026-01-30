@@ -33,7 +33,8 @@ export default function SkillsSection() {
     useEffect(() => {
         const fetchAndPopulate = async () => {
             try {
-                const res = await axios.get('http://localhost:3001/technologies');
+                const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+                const res = await axios.get(`${API_URL}/technologies`);
                 if (res.data.length > 0) {
                     setTechnologies(res.data);
                 } else {
