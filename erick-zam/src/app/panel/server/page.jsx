@@ -27,10 +27,12 @@ export default function ServerPage() {
 
     const fetchData = async () => {
         setRefreshing(true);
+        // Ensure we use the correct URL for client-side fetches
+        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
         try {
             const [statsRes, containersRes] = await Promise.all([
-                axios.get(`${API_URL}/dashboard/stats`).catch(() => ({ data: {} })),
-                axios.get(`${API_URL}/dashboard/containers`).catch(() => ({ data: [] }))
+                axios.get(`${baseUrl}/dashboard/stats`).catch(() => ({ data: {} })),
+                axios.get(`${baseUrl}/dashboard/containers`).catch(() => ({ data: [] }))
             ]);
             setStats(statsRes.data);
             setContainers(containersRes.data);
@@ -44,7 +46,7 @@ export default function ServerPage() {
 
     useEffect(() => {
         fetchData();
-        const interval = setInterval(fetchData, 5000); // Polling faster for smoother graphs
+        const interval = setInterval(fetchData, 5000);
         return () => clearInterval(interval);
     }, []);
 
@@ -89,7 +91,7 @@ export default function ServerPage() {
             {/* Health Grid - Bento Style */}
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {/* CPU Card */}
-                <div className="rounded-3xl border bg-card/50 backdrop-blur-sm p-6 shadow-sm border-white/5 flex flex-col group hover:border-primary/20 transition-all">
+                <div className="rounded-3xl border bg-card/50 backdrop-blur-sm p-6 shadow-sm border-white/5 flex flex-col group hover:border-primary/20 transition-all min-w-0">
                     <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-3">
                             <div className="p-2.5 bg-blue-500/10 rounded-2xl border border-blue-500/20">
@@ -101,7 +103,7 @@ export default function ServerPage() {
                     </div>
 
                     <div className="h-[100px] w-full mt-4">
-                        <ResponsiveContainer width="100%" height="100%">
+                        <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                             <AreaChart data={stats?.history || []}>
                                 <defs>
                                     <linearGradient id="colorCpu" x1="0" y1="0" x2="0" y2="1">
@@ -123,7 +125,7 @@ export default function ServerPage() {
                 </div>
 
                 {/* RAM Card */}
-                <div className="rounded-3xl border bg-card/50 backdrop-blur-sm p-6 shadow-sm border-white/5 flex flex-col group hover:border-purple-500/20 transition-all">
+                <div className="rounded-3xl border bg-card/50 backdrop-blur-sm p-6 shadow-sm border-white/5 flex flex-col group hover:border-purple-500/20 transition-all min-w-0">
                     <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-3">
                             <div className="p-2.5 bg-purple-500/10 rounded-2xl border border-purple-500/20">
@@ -135,7 +137,7 @@ export default function ServerPage() {
                     </div>
 
                     <div className="h-[100px] w-full mt-4">
-                        <ResponsiveContainer width="100%" height="100%">
+                        <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                             <AreaChart data={stats?.history || []}>
                                 <defs>
                                     <linearGradient id="colorMem" x1="0" y1="0" x2="0" y2="1">
@@ -157,7 +159,7 @@ export default function ServerPage() {
                 </div>
 
                 {/* Disk Card */}
-                <div className="rounded-3xl border bg-card/50 backdrop-blur-sm p-6 shadow-sm border-white/5 flex flex-col group hover:border-orange-500/20 transition-all">
+                <div className="rounded-3xl border bg-card/50 backdrop-blur-sm p-6 shadow-sm border-white/5 flex flex-col group hover:border-orange-500/20 transition-all min-w-0">
                     <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-3">
                             <div className="p-2.5 bg-orange-500/10 rounded-2xl border border-orange-500/20">
@@ -169,7 +171,7 @@ export default function ServerPage() {
                     </div>
 
                     <div className="h-[100px] w-full mt-4">
-                        <ResponsiveContainer width="100%" height="100%">
+                        <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                             <AreaChart data={stats?.history || []}>
                                 <defs>
                                     <linearGradient id="colorDisk" x1="0" y1="0" x2="0" y2="1">
