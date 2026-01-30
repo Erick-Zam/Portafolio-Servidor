@@ -1,6 +1,6 @@
 "use client";
 import { Code, Server, Database, Terminal, Cpu, Sparkles, ChevronLeft, ChevronRight, Layers } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { getTechIcon } from "./TechIcons";
 import { motion, AnimatePresence } from "framer-motion";
 import axios from 'axios';
@@ -62,7 +62,11 @@ export default function SkillsSection() {
     }, [isPaused, currentIndex]);
 
     const activeCat = categories[currentIndex];
-    const filteredTechs = technologies.filter(t => t.category === activeCat.id || (activeCat.id === "Backend" && t.category === "Backend Architecture"));
+
+    // Memoize filtering to optimize performance
+    const filteredTechs = useMemo(() => {
+        return technologies.filter(t => t.category === activeCat.id || (activeCat.id === "Backend" && t.category === "Backend Architecture"));
+    }, [technologies, activeCat.id]);
 
     const variants = {
         enter: (direction) => ({
@@ -150,6 +154,8 @@ export default function SkillsSection() {
                                         filteredTechs.map((tech, idx) => {
                                             const isImage = tech.icon && (tech.icon.startsWith('/uploads') || tech.icon.startsWith('http'));
                                             const Icon = !isImage ? getTechIcon(tech.icon || tech.name) : null;
+                                            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+
                                             return (
                                                 <motion.div
                                                     key={tech._id || tech.name}
@@ -160,7 +166,12 @@ export default function SkillsSection() {
                                                 >
                                                     <div className="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center filter grayscale group-hover:grayscale-0 transition-all">
                                                         {isImage ? (
-                                                            <img src={tech.icon.startsWith('/') ? `http://localhost:3001${tech.icon}` : tech.icon} alt={tech.name} className="w-full h-full object-contain" />
+                                                            <img
+                                                                src={tech.icon.startsWith('/') ? `${API_URL}${tech.icon}` : tech.icon}
+                                                                alt={tech.name}
+                                                                loading="lazy"
+                                                                className="w-full h-full object-contain"
+                                                            />
                                                         ) : (
                                                             <Icon className="w-full h-full text-muted-foreground group-hover:text-primary" />
                                                         )}

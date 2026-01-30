@@ -2,18 +2,37 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ConfigService } from '@nestjs/config';
 import { ValidationPipe } from '@nestjs/common';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  // Security Headers
+  app.use(helmet({
+    crossOriginResourcePolicy: { policy: "cross-origin" }, // Permite cargar imágenes desde otros dominios (frontend)
+  }));
+
+  // Rate Limiting
+  app.use(
+    rateLimit({
+      windowMs: 15 * 60 * 1000, // 15 minutos
+      max: 100, // Limite de 100 peticiones por IP
+      message: 'Too many requests from this IP, please try again after 15 minutes',
+    }),
+  );
+
   app.enableCors({
-    origin: ['https://test.erickvillon.dev', 'http://localhost:3000', 'https://erickvillon.dev'],
+    origin: ['https://test.erickvillon.dev', 'http://localhost:3000', 'https://erickvillon.dev', 'http://165.227.10.239'],
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
     credentials: true,
   });
+
   app.useGlobalPipes(new ValidationPipe({
     whitelist: true,
     transform: true
   }));
+
   const configService = app.get(ConfigService);
   const port = configService.get('PORT') || 3000;
   await app.listen(port);
