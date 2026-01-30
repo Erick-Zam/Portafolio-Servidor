@@ -19,6 +19,46 @@ import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 
+// Isolated Chart Component ensuring mounting safety
+const ServerStatsChart = ({ data, dataKey, color, gradientId }) => {
+    const [isMounted, setIsMounted] = useState(false);
+
+    useEffect(() => {
+        setIsMounted(true);
+    }, []);
+
+    if (!isMounted) return <div className="h-full w-full bg-muted/10 animate-pulse rounded-lg" />;
+
+    return (
+        <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
+            <AreaChart data={data}>
+                <defs>
+                    <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor={color} stopOpacity={0.3} />
+                        <stop offset="95%" stopColor={color} stopOpacity={0} />
+                    </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#88888805" />
+                <XAxis dataKey="time" hide />
+                <YAxis hide domain={[0, 100]} />
+                <Tooltip
+                    contentStyle={{ background: '#09090b', border: '1px solid #27272a', borderRadius: '12px', fontSize: '11px' }}
+                    itemStyle={{ color: color }}
+                />
+                <Area
+                    type="monotone"
+                    dataKey={dataKey}
+                    stroke={color}
+                    strokeWidth={2}
+                    fillOpacity={1}
+                    fill={`url(#${gradientId})`}
+                    animationDuration={1500}
+                />
+            </AreaChart>
+        </ResponsiveContainer>
+    );
+};
+
 export default function ServerPage() {
     const [stats, setStats] = useState(null);
     const [containers, setContainers] = useState([]);
@@ -27,7 +67,6 @@ export default function ServerPage() {
 
     const fetchData = async () => {
         setRefreshing(true);
-        // Ensure we use the correct URL for client-side fetches
         const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
         try {
             const [statsRes, containersRes] = await Promise.all([
@@ -44,10 +83,7 @@ export default function ServerPage() {
         }
     };
 
-    const [mounted, setMounted] = useState(false);
-
     useEffect(() => {
-        setMounted(true);
         fetchData();
         const interval = setInterval(fetchData, 5000);
         return () => clearInterval(interval);
@@ -104,28 +140,13 @@ export default function ServerPage() {
                         </div>
                         <div className="text-2xl font-black text-blue-500">{stats?.cpu || 0}%</div>
                     </div>
-
                     <div className="h-[100px] w-full mt-4">
-                        {mounted && (
-                            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                                <AreaChart data={stats?.history || []}>
-                                    <defs>
-                                        <linearGradient id="colorCpu" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
-                                            <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
-                                        </linearGradient>
-                                    </defs>
-                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#88888805" />
-                                    <XAxis dataKey="time" hide />
-                                    <YAxis hide domain={[0, 100]} />
-                                    <Tooltip
-                                        contentStyle={{ background: '#09090b', border: '1px solid #27272a', borderRadius: '12px', fontSize: '11px' }}
-                                        itemStyle={{ color: '#3b82f6' }}
-                                    />
-                                    <Area type="monotone" dataKey="cpu" stroke="#3b82f6" strokeWidth={2} fillOpacity={1} fill="url(#colorCpu)" animationDuration={1000} isAnimationActive={false} />
-                                </AreaChart>
-                            </ResponsiveContainer>
-                        )}
+                        <ServerStatsChart
+                            data={stats?.history || []}
+                            dataKey="cpu"
+                            color="#3b82f6"
+                            gradientId="colorCpu"
+                        />
                     </div>
                 </div>
 
@@ -140,28 +161,13 @@ export default function ServerPage() {
                         </div>
                         <div className="text-2xl font-black text-purple-500">{stats?.memory || 0}%</div>
                     </div>
-
                     <div className="h-[100px] w-full mt-4">
-                        {mounted && (
-                            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                                <AreaChart data={stats?.history || []}>
-                                    <defs>
-                                        <linearGradient id="colorMem" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="5%" stopColor="#a855f7" stopOpacity={0.3} />
-                                            <stop offset="95%" stopColor="#a855f7" stopOpacity={0} />
-                                        </linearGradient>
-                                    </defs>
-                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#88888805" />
-                                    <XAxis dataKey="time" hide />
-                                    <YAxis hide domain={[0, 100]} />
-                                    <Tooltip
-                                        contentStyle={{ background: '#09090b', border: '1px solid #27272a', borderRadius: '12px', fontSize: '11px' }}
-                                        itemStyle={{ color: '#a855f7' }}
-                                    />
-                                    <Area type="monotone" dataKey="memory" stroke="#a855f7" strokeWidth={2} fillOpacity={1} fill="url(#colorMem)" animationDuration={1000} isAnimationActive={false} />
-                                </AreaChart>
-                            </ResponsiveContainer>
-                        )}
+                        <ServerStatsChart
+                            data={stats?.history || []}
+                            dataKey="memory"
+                            color="#a855f7"
+                            gradientId="colorMem"
+                        />
                     </div>
                 </div>
 
@@ -176,28 +182,13 @@ export default function ServerPage() {
                         </div>
                         <div className="text-2xl font-black text-orange-500">{stats?.storagePercent || stats?.disk || 0}%</div>
                     </div>
-
                     <div className="h-[100px] w-full mt-4">
-                        {mounted && (
-                            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                                <AreaChart data={stats?.history || []}>
-                                    <defs>
-                                        <linearGradient id="colorDisk" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="5%" stopColor="#f97316" stopOpacity={0.3} />
-                                            <stop offset="95%" stopColor="#f97316" stopOpacity={0} />
-                                        </linearGradient>
-                                    </defs>
-                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#88888805" />
-                                    <XAxis dataKey="time" hide />
-                                    <YAxis hide domain={[0, 100]} />
-                                    <Tooltip
-                                        contentStyle={{ background: '#09090b', border: '1px solid #27272a', borderRadius: '12px', fontSize: '11px' }}
-                                        itemStyle={{ color: '#f97316' }}
-                                    />
-                                    <Area type="monotone" dataKey="disk" stroke="#f97316" strokeWidth={2} fillOpacity={1} fill="url(#colorDisk)" animationDuration={1000} isAnimationActive={false} />
-                                </AreaChart>
-                            </ResponsiveContainer>
-                        )}
+                        <ServerStatsChart
+                            data={stats?.history || []}
+                            dataKey="disk"
+                            color="#f97316"
+                            gradientId="colorDisk"
+                        />
                     </div>
                 </div>
             </div>
