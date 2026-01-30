@@ -34,6 +34,8 @@ ssh -tt $USER@$SERVER_IP << 'EOF'
     fi
 
     echo "⬇️ Realizando git pull..."
+    # Descartar cambios locales accidentales en package-lock.json para evitar conflictos
+    git checkout -- erick-zam/package-lock.json
     git pull origin main
 
     echo "📦 Instalando dependencias y construyendo..."
