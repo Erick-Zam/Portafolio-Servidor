@@ -44,7 +44,10 @@ export default function ServerPage() {
         }
     };
 
+    const [mounted, setMounted] = useState(false);
+
     useEffect(() => {
+        setMounted(true);
         fetchData();
         const interval = setInterval(fetchData, 5000);
         return () => clearInterval(interval);
@@ -103,24 +106,26 @@ export default function ServerPage() {
                     </div>
 
                     <div className="h-[100px] w-full mt-4">
-                        <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                            <AreaChart data={stats?.history || []}>
-                                <defs>
-                                    <linearGradient id="colorCpu" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
-                                        <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
-                                    </linearGradient>
-                                </defs>
-                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#88888805" />
-                                <XAxis dataKey="time" hide />
-                                <YAxis hide domain={[0, 100]} />
-                                <Tooltip
-                                    contentStyle={{ background: '#09090b', border: '1px solid #27272a', borderRadius: '12px', fontSize: '11px' }}
-                                    itemStyle={{ color: '#3b82f6' }}
-                                />
-                                <Area type="monotone" dataKey="cpu" stroke="#3b82f6" strokeWidth={2} fillOpacity={1} fill="url(#colorCpu)" animationDuration={1000} isAnimationActive={false} />
-                            </AreaChart>
-                        </ResponsiveContainer>
+                        {mounted && (
+                            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                                <AreaChart data={stats?.history || []}>
+                                    <defs>
+                                        <linearGradient id="colorCpu" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
+                                            <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                                        </linearGradient>
+                                    </defs>
+                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#88888805" />
+                                    <XAxis dataKey="time" hide />
+                                    <YAxis hide domain={[0, 100]} />
+                                    <Tooltip
+                                        contentStyle={{ background: '#09090b', border: '1px solid #27272a', borderRadius: '12px', fontSize: '11px' }}
+                                        itemStyle={{ color: '#3b82f6' }}
+                                    />
+                                    <Area type="monotone" dataKey="cpu" stroke="#3b82f6" strokeWidth={2} fillOpacity={1} fill="url(#colorCpu)" animationDuration={1000} isAnimationActive={false} />
+                                </AreaChart>
+                            </ResponsiveContainer>
+                        )}
                     </div>
                 </div>
 
@@ -137,24 +142,26 @@ export default function ServerPage() {
                     </div>
 
                     <div className="h-[100px] w-full mt-4">
-                        <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                            <AreaChart data={stats?.history || []}>
-                                <defs>
-                                    <linearGradient id="colorMem" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#a855f7" stopOpacity={0.3} />
-                                        <stop offset="95%" stopColor="#a855f7" stopOpacity={0} />
-                                    </linearGradient>
-                                </defs>
-                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#88888805" />
-                                <XAxis dataKey="time" hide />
-                                <YAxis hide domain={[0, 100]} />
-                                <Tooltip
-                                    contentStyle={{ background: '#09090b', border: '1px solid #27272a', borderRadius: '12px', fontSize: '11px' }}
-                                    itemStyle={{ color: '#a855f7' }}
-                                />
-                                <Area type="monotone" dataKey="memory" stroke="#a855f7" strokeWidth={2} fillOpacity={1} fill="url(#colorMem)" animationDuration={1000} isAnimationActive={false} />
-                            </AreaChart>
-                        </ResponsiveContainer>
+                        {mounted && (
+                            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                                <AreaChart data={stats?.history || []}>
+                                    <defs>
+                                        <linearGradient id="colorMem" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="5%" stopColor="#a855f7" stopOpacity={0.3} />
+                                            <stop offset="95%" stopColor="#a855f7" stopOpacity={0} />
+                                        </linearGradient>
+                                    </defs>
+                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#88888805" />
+                                    <XAxis dataKey="time" hide />
+                                    <YAxis hide domain={[0, 100]} />
+                                    <Tooltip
+                                        contentStyle={{ background: '#09090b', border: '1px solid #27272a', borderRadius: '12px', fontSize: '11px' }}
+                                        itemStyle={{ color: '#a855f7' }}
+                                    />
+                                    <Area type="monotone" dataKey="memory" stroke="#a855f7" strokeWidth={2} fillOpacity={1} fill="url(#colorMem)" animationDuration={1000} isAnimationActive={false} />
+                                </AreaChart>
+                            </ResponsiveContainer>
+                        )}
                     </div>
                 </div>
 
@@ -171,24 +178,26 @@ export default function ServerPage() {
                     </div>
 
                     <div className="h-[100px] w-full mt-4">
-                        <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                            <AreaChart data={stats?.history || []}>
-                                <defs>
-                                    <linearGradient id="colorDisk" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#f97316" stopOpacity={0.3} />
-                                        <stop offset="95%" stopColor="#f97316" stopOpacity={0} />
-                                    </linearGradient>
-                                </defs>
-                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#88888805" />
-                                <XAxis dataKey="time" hide />
-                                <YAxis hide domain={[0, 100]} />
-                                <Tooltip
-                                    contentStyle={{ background: '#09090b', border: '1px solid #27272a', borderRadius: '12px', fontSize: '11px' }}
-                                    itemStyle={{ color: '#f97316' }}
-                                />
-                                <Area type="monotone" dataKey="disk" stroke="#f97316" strokeWidth={2} fillOpacity={1} fill="url(#colorDisk)" animationDuration={1000} isAnimationActive={false} />
-                            </AreaChart>
-                        </ResponsiveContainer>
+                        {mounted && (
+                            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                                <AreaChart data={stats?.history || []}>
+                                    <defs>
+                                        <linearGradient id="colorDisk" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="5%" stopColor="#f97316" stopOpacity={0.3} />
+                                            <stop offset="95%" stopColor="#f97316" stopOpacity={0} />
+                                        </linearGradient>
+                                    </defs>
+                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#88888805" />
+                                    <XAxis dataKey="time" hide />
+                                    <YAxis hide domain={[0, 100]} />
+                                    <Tooltip
+                                        contentStyle={{ background: '#09090b', border: '1px solid #27272a', borderRadius: '12px', fontSize: '11px' }}
+                                        itemStyle={{ color: '#f97316' }}
+                                    />
+                                    <Area type="monotone" dataKey="disk" stroke="#f97316" strokeWidth={2} fillOpacity={1} fill="url(#colorDisk)" animationDuration={1000} isAnimationActive={false} />
+                                </AreaChart>
+                            </ResponsiveContainer>
+                        )}
                     </div>
                 </div>
             </div>
