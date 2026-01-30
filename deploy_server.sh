@@ -21,7 +21,10 @@ ssh -tt $USER@$SERVER_IP << 'EOF'
 
     echo "📂 Navegando al directorio del proyecto..."
     # Intenta encontrar el directorio correcto
-    if [ -d "~/Portafolio-Servidor" ]; then
+    if [ -d "/var/www/GitHub/Portafolio-Servidor" ]; then
+        cd /var/www/GitHub/Portafolio-Servidor
+        echo "📂 Encontrado: /var/www/GitHub/Portafolio-Servidor"
+    elif [ -d "~/Portafolio-Servidor" ]; then
         cd ~/Portafolio-Servidor
     elif [ -d "~/erick-zam" ]; then
         cd ~/erick-zam
