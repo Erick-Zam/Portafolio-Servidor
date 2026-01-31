@@ -18,16 +18,18 @@ import {
     Trash2,
     FileText,
     X,
-    AlertTriangle
+    AlertTriangle,
+    Lock,
+    Unlock,
+    Shield,
+    ShieldAlert,
+    Settings
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import Swal from 'sweetalert2';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
-
-// Protected containers that cannot be stopped or removed (only restarted/logs)
-const PROTECTED_CONTAINERS = ['portainer', 'Erick-Zam', 'mongo', 'mongo-db', 'backend', 'frontend'];
 
 // Isolated Chart Component ensuring mounting safety
 const ServerStatsChart = ({ data, dataKey, color, gradientId }) => {
@@ -81,6 +83,105 @@ export default function ServerPage() {
     const [showLogsModal, setShowLogsModal] = useState(false);
     const [actionLoading, setActionLoading] = useState(null);
 
+    // New States for Security
+    const [isAdminMode, setIsAdminMode] = useState(false);
+    const [protectedContainers, setProtectedContainers] = useState([]);
+
+    // Initialize/Load protected containers from localStorage
+    useEffect(() => {
+        const stored = localStorage.getItem('protectedContainers');
+        if (stored) {
+            setProtectedContainers(JSON.parse(stored));
+        } else {
+            // Default protection
+            setProtectedContainers(['portainer', 'Erick-Zam', 'mongo', 'mongo-db', 'backend', 'frontend']);
+        }
+    }, []);
+
+    const toggleAdminMode = async () => {
+        if (isAdminMode) {
+            setIsAdminMode(false);
+            Swal.fire({
+                icon: 'info',
+                title: 'Modo Seguro Activado',
+                text: 'La protección de contenedores está activa nuevamente.',
+                background: '#09090b',
+                color: '#fff',
+                timer: 2000,
+                showConfirmButton: false
+            });
+            return;
+        }
+
+        const { value: formValues } = await Swal.fire({
+            title: 'Desbloquear Gestión',
+            html: `
+                <p class="text-sm text-gray-400 mb-4">Ingresa tus credenciales para administrar protecciones.</p>
+                <input id="swal-email" class="swal2-input" placeholder="Email" type="email">
+                <input id="swal-password" class="swal2-input" placeholder="Contraseña" type="password">
+            `,
+            background: '#09090b',
+            color: '#fff',
+            focusConfirm: false,
+            showCancelButton: true,
+            confirmButtonText: 'Desbloquear',
+            confirmButtonColor: '#3b82f6',
+            cancelButtonText: 'Cancelar',
+            preConfirm: () => {
+                return [
+                    document.getElementById('swal-email').value,
+                    document.getElementById('swal-password').value
+                ];
+            }
+        });
+
+        if (formValues) {
+            const [email, password] = formValues;
+            if (!email || !password) {
+                Swal.fire({ icon: 'warning', title: 'Faltan datos', background: '#09090b', color: '#fff' });
+                return;
+            }
+
+            try {
+                await axios.post(`${API_URL}/auth/login`, { email, password });
+                setIsAdminMode(true);
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Modo Admin Activado',
+                    text: 'Ahora puedes editar protecciones y forzar acciones.',
+                    background: '#09090b',
+                    color: '#fff',
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+            } catch (error) {
+                console.error("Auth failed:", error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Acceso Denegado',
+                    text: 'Credenciales incorrectas.',
+                    background: '#09090b',
+                    color: '#fff'
+                });
+            }
+        }
+    };
+
+    const toggleProtection = (containerName) => {
+        if (!isAdminMode) return;
+
+        let newProtected;
+        // Use simpler logic: exact match or includes? Let's check against name.
+        if (protectedContainers.includes(containerName)) {
+            newProtected = protectedContainers.filter(p => p !== containerName);
+        } else {
+            newProtected = [...protectedContainers, containerName];
+        }
+
+        setProtectedContainers(newProtected);
+        localStorage.setItem('protectedContainers', JSON.stringify(newProtected));
+    };
+
     const fetchData = async () => {
         setRefreshing(true);
         const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
@@ -101,13 +202,13 @@ export default function ServerPage() {
 
     const handleContainerAction = async (id, action, containerName) => {
         // Validation for protected containers
-        const isProtected = PROTECTED_CONTAINERS.some(name => containerName.toLowerCase().includes(name.toLowerCase()));
+        const isProtected = !isAdminMode && protectedContainers.some(name => containerName.toLowerCase().includes(name.toLowerCase()));
 
         if (isProtected && (action === 'stop' || action === 'delete')) {
             Swal.fire({
                 icon: 'error',
                 title: 'Acción Bloqueada',
-                text: `El contenedor "${containerName}" es crítico para el sistema y no puede ser detenido o eliminado desde este panel.`,
+                text: `El contenedor "${containerName}" está protegido. Desbloquea el panel para realizar esta acción.`,
                 background: '#09090b',
                 color: '#fff',
                 confirmButtonColor: '#3b82f6'
@@ -201,6 +302,20 @@ export default function ServerPage() {
                     </p>
                 </div>
                 <div className="flex items-center gap-3">
+                    <button
+                        onClick={toggleAdminMode}
+                        className={cn(
+                            "inline-flex items-center gap-2 px-4 py-2 rounded-xl border transition-all active:scale-95 shadow-lg",
+                            isAdminMode
+                                ? "bg-red-500 text-white border-red-600 hover:bg-red-600 shadow-red-500/20"
+                                : "bg-background/50 backdrop-blur-md hover:bg-muted border-input"
+                        )}
+                        title={isAdminMode ? "Bloquear Gestión" : "Desbloquear Gestión"}
+                    >
+                        {isAdminMode ? <Unlock className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
+                        <span className="text-sm font-bold">{isAdminMode ? "Desbloqueado" : "Bloqueado"}</span>
+                    </button>
+
                     <button
                         onClick={fetchData}
                         disabled={refreshing}
@@ -333,95 +448,117 @@ export default function ServerPage() {
                                     <th className="px-6 py-4">Uptime / Status</th>
                                     <th className="px-6 py-4">Acciones</th>
                                     <th className="px-6 py-4 text-right">ID</th>
+                                    {isAdminMode && <th className="px-6 py-4 text-center">Protección</th>}
                                 </tr>
                             </thead>
                             <tbody className="divide-y">
-                                {containers.length > 0 ? containers.map((container, i) => (
-                                    <tr key={i} className="hover:bg-muted/30 transition-colors group">
-                                        <td className="px-6 py-4">
-                                            <div className="flex items-center gap-3">
-                                                <div className={cn(
-                                                    "w-2 h-2 rounded-full",
-                                                    container.state === 'running' ? "bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]" : "bg-red-500"
-                                                )} />
-                                                <span className="font-bold text-sm tracking-tight">{container.name}</span>
-                                            </div>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <span className={cn(
-                                                "px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border",
-                                                container.state === 'running' ? "bg-green-500/10 text-green-600 border-green-500/20" : "bg-red-500/10 text-red-600 border-red-500/20"
-                                            )}>
-                                                {container.state}
-                                            </span>
-                                        </td>
-                                        <td className="px-6 py-4 text-sm text-muted-foreground whitespace-nowrap">
-                                            {container.status}
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <div className="flex items-center gap-2">
-                                                {container.state !== 'running' ? (
+                                {containers.length > 0 ? containers.map((container, i) => {
+                                    const isProtected = protectedContainers.some(p => container.name.includes(p));
+
+                                    return (
+                                        <tr key={i} className="hover:bg-muted/30 transition-colors group">
+                                            <td className="px-6 py-4">
+                                                <div className="flex items-center gap-3">
+                                                    <div className={cn(
+                                                        "w-2 h-2 rounded-full",
+                                                        container.state === 'running' ? "bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]" : "bg-red-500"
+                                                    )} />
+                                                    <span className="font-bold text-sm tracking-tight">{container.name}</span>
+                                                    {isProtected && !isAdminMode && (
+                                                        <Shield className="h-3 w-3 text-blue-500/60" />
+                                                    )}
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-4">
+                                                <span className={cn(
+                                                    "px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border",
+                                                    container.state === 'running' ? "bg-green-500/10 text-green-600 border-green-500/20" : "bg-red-500/10 text-red-600 border-red-500/20"
+                                                )}>
+                                                    {container.state}
+                                                </span>
+                                            </td>
+                                            <td className="px-6 py-4 text-sm text-muted-foreground whitespace-nowrap">
+                                                {container.status}
+                                            </td>
+                                            <td className="px-6 py-4">
+                                                <div className="flex items-center gap-2">
+                                                    {container.state !== 'running' ? (
+                                                        <button
+                                                            onClick={() => handleContainerAction(container.id, 'start', container.name)}
+                                                            disabled={actionLoading === container.id}
+                                                            className="p-1.5 rounded-lg bg-green-500/10 text-green-600 hover:bg-green-500/20 transition-colors"
+                                                            title="Iniciar"
+                                                        >
+                                                            <Play className="h-4 w-4" />
+                                                        </button>
+                                                    ) : (
+                                                        <button
+                                                            onClick={() => handleContainerAction(container.id, 'stop', container.name)}
+                                                            disabled={actionLoading === container.id}
+                                                            className={cn("p-1.5 rounded-lg transition-colors",
+                                                                (isProtected && !isAdminMode)
+                                                                    ? "bg-gray-500/10 text-gray-500 cursor-not-allowed opacity-50"
+                                                                    : "bg-yellow-500/10 text-yellow-600 hover:bg-yellow-500/20"
+                                                            )}
+                                                            title="Detener"
+                                                        >
+                                                            <Square className="h-4 w-4 fill-current" />
+                                                        </button>
+                                                    )}
                                                     <button
-                                                        onClick={() => handleContainerAction(container.id, 'start', container.name)}
+                                                        onClick={() => handleContainerAction(container.id, 'restart', container.name)}
                                                         disabled={actionLoading === container.id}
-                                                        className="p-1.5 rounded-lg bg-green-500/10 text-green-600 hover:bg-green-500/20 transition-colors"
-                                                        title="Iniciar"
+                                                        className="p-1.5 rounded-lg bg-blue-500/10 text-blue-600 hover:bg-blue-500/20 transition-colors"
+                                                        title="Reiniciar"
                                                     >
-                                                        <Play className="h-4 w-4" />
+                                                        <RefreshCcw className={cn("h-4 w-4", actionLoading === container.id && "animate-spin")} />
                                                     </button>
-                                                ) : (
                                                     <button
-                                                        onClick={() => handleContainerAction(container.id, 'stop', container.name)}
+                                                        onClick={() => fetchLogs(container.id)}
+                                                        disabled={actionLoading === container.id}
+                                                        className="p-1.5 rounded-lg bg-slate-500/10 text-slate-600 hover:bg-slate-500/20 transition-colors"
+                                                        title="Ver Logs"
+                                                    >
+                                                        <FileText className="h-4 w-4" />
+                                                    </button>
+                                                    <button
+                                                        onClick={() => {
+                                                            handleContainerAction(container.id, 'delete', container.name);
+                                                        }}
                                                         disabled={actionLoading === container.id}
                                                         className={cn("p-1.5 rounded-lg transition-colors",
-                                                            PROTECTED_CONTAINERS.some(name => container.name.toLowerCase().includes(name.toLowerCase()))
+                                                            (isProtected && !isAdminMode)
                                                                 ? "bg-gray-500/10 text-gray-500 cursor-not-allowed opacity-50"
-                                                                : "bg-yellow-500/10 text-yellow-600 hover:bg-yellow-500/20"
+                                                                : "bg-red-500/10 text-red-600 hover:bg-red-500/20"
                                                         )}
-                                                        title="Detener"
+                                                        title="Eliminar"
                                                     >
-                                                        <Square className="h-4 w-4 fill-current" />
+                                                        <Trash2 className="h-4 w-4" />
                                                     </button>
-                                                )}
-                                                <button
-                                                    onClick={() => handleContainerAction(container.id, 'restart', container.name)}
-                                                    disabled={actionLoading === container.id}
-                                                    className="p-1.5 rounded-lg bg-blue-500/10 text-blue-600 hover:bg-blue-500/20 transition-colors"
-                                                    title="Reiniciar"
-                                                >
-                                                    <RefreshCcw className={cn("h-4 w-4", actionLoading === container.id && "animate-spin")} />
-                                                </button>
-                                                <button
-                                                    onClick={() => fetchLogs(container.id)}
-                                                    disabled={actionLoading === container.id}
-                                                    className="p-1.5 rounded-lg bg-slate-500/10 text-slate-600 hover:bg-slate-500/20 transition-colors"
-                                                    title="Ver Logs"
-                                                >
-                                                    <FileText className="h-4 w-4" />
-                                                </button>
-                                                <button
-                                                    onClick={() => {
-                                                        handleContainerAction(container.id, 'delete', container.name);
-                                                    }}
-                                                    disabled={actionLoading === container.id}
-                                                    className={cn("p-1.5 rounded-lg transition-colors",
-                                                        PROTECTED_CONTAINERS.some(name => container.name.toLowerCase().includes(name.toLowerCase()))
-                                                            ? "bg-gray-500/10 text-gray-500 cursor-not-allowed opacity-50"
-                                                            : "bg-red-500/10 text-red-600 hover:bg-red-500/20"
-                                                    )}
-                                                    title="Eliminar"
-                                                >
-                                                    <Trash2 className="h-4 w-4" />
-                                                </button>
-                                            </div>
-                                        </td>
-                                        <td className="px-6 py-4 text-right text-xs font-mono text-muted-foreground">
-                                            {container.id}
-                                        </td>
-                                    </tr>
-                                )) : (
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-4 text-right text-xs font-mono text-muted-foreground">
+                                                {container.id}
+                                            </td>
+                                            {isAdminMode && (
+                                                <td className="px-6 py-4 text-center">
+                                                    <button
+                                                        onClick={() => toggleProtection(container.name)}
+                                                        className={cn(
+                                                            "p-2 rounded-lg transition-all",
+                                                            isProtected ? "bg-blue-500/20 text-blue-500" : "bg-muted text-muted-foreground hover:bg-blue-500/10 hover:text-blue-500"
+                                                        )}
+                                                        title={isProtected ? "Desproteger" : "Proteger"}
+                                                    >
+                                                        {isProtected ? <Shield className="h-4 w-4" /> : <ShieldAlert className="h-4 w-4" />}
+                                                    </button>
+                                                </td>
+                                            )}
+                                        </tr>
+                                    );
+                                }) : (
                                     <tr>
-                                        <td colSpan="4" className="px-6 py-10 text-center text-muted-foreground italic">
+                                        <td colSpan={isAdminMode ? "6" : "5"} className="px-6 py-10 text-center text-muted-foreground italic">
                                             No se encontraron contenedores corriendo o Docker no está accesible.
                                         </td>
                                     </tr>

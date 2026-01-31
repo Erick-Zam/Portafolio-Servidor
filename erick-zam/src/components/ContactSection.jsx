@@ -2,6 +2,7 @@
 import { useState } from "react";
 import axios from "axios";
 import { Mail, Send, CheckCircle, AlertCircle, Github, Linkedin, Twitter } from "lucide-react";
+import Swal from 'sweetalert2';
 
 export default function ContactSection() {
     const [formData, setFormData] = useState({ name: "", email: "", message: "" });
@@ -13,10 +14,29 @@ export default function ContactSection() {
         try {
             await axios.post("http://localhost:3001/messages", formData);
             setStatus("success");
+
+            Swal.fire({
+                icon: 'success',
+                title: '¡Mensaje Enviado!',
+                text: 'Gracias por ponerte en contacto. Te responderé lo antes posible.',
+                background: '#09090b',
+                color: '#fff',
+                confirmButtonColor: '#3b82f6',
+                timer: 3000
+            });
+
             setFormData({ name: "", email: "", message: "" });
+            setStatus("idle"); // Reset status to allow new messages
         } catch (err) {
             console.error(err);
             setStatus("error");
+            Swal.fire({
+                icon: 'error',
+                title: 'Error al enviar',
+                text: 'Hubo un problema al enviar tu mensaje. Por favor, intenta de nuevo.',
+                background: '#09090b',
+                color: '#fff'
+            });
         }
     };
 
