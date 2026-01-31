@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from 'react';
 import axios from 'axios';
+import Cookies from 'js-cookie';
 import { Eye, Briefcase, Activity } from 'lucide-react';
 
 export default function PanelPage() {
@@ -17,13 +18,16 @@ export default function PanelPage() {
     useEffect(() => {
         const fetchData = async () => {
             const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+            const token = Cookies.get('token');
+            const config = { headers: { Authorization: `Bearer ${token}` } };
+
             try {
                 const [profileRes, projectsRes, statsRes, activitiesRes, messagesRes] = await Promise.all([
-                    axios.get(`${API_URL}/profile`).catch(() => ({ data: {} })),
-                    axios.get(`${API_URL}/projects`).catch(() => ({ data: [] })),
-                    axios.get(`${API_URL}/dashboard/stats`).catch(() => ({ data: {} })),
-                    axios.get(`${API_URL}/activity-logs?limit=5`).catch(() => ({ data: [] })),
-                    axios.get(`${API_URL}/messages`).catch(() => ({ data: [] }))
+                    axios.get(`${API_URL}/profile`, config).catch(() => ({ data: {} })),
+                    axios.get(`${API_URL}/projects`, config).catch(() => ({ data: [] })),
+                    axios.get(`${API_URL}/dashboard/stats`, config).catch(() => ({ data: {} })),
+                    axios.get(`${API_URL}/activity-logs?limit=5`, config).catch(() => ({ data: [] })),
+                    axios.get(`${API_URL}/messages`, config).catch(() => ({ data: [] }))
                 ]);
 
                 setStats({
