@@ -676,14 +676,14 @@ export default function ServerPage() {
                             <ExternalLink className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
                         </div>
 
-                        <div className="p-3 bg-card border rounded-xl flex items-center justify-between hover:border-primary transition-colors cursor-pointer group">
+                        <div className="p-3 bg-card border rounded-xl flex items-center justify-between hover:border-primary transition-colors cursor-pointer group" onClick={() => window.open('https://netdata.erickvillon.dev', '_blank')}>
                             <div className="flex items-center gap-3">
                                 <div className="w-8 h-8 rounded-lg bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-orange-600">
                                     <Activity className="h-4 w-4" />
                                 </div>
                                 <span className="text-sm font-medium">Netdata Logs</span>
                             </div>
-                            <span className="text-[10px] bg-muted px-1.5 py-0.5 rounded text-muted-foreground italic">Próximamente</span>
+                            <ExternalLink className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
                         </div>
                     </div>
                 </div>
