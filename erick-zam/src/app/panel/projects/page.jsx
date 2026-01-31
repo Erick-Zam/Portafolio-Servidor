@@ -333,8 +333,8 @@ export default function ProjectsPanel() {
                                                     }
                                                 }}
                                                 className={`flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-medium transition-all ${selectedTechnologies.includes(tech.name)
-                                                        ? "bg-primary text-primary-foreground border-primary shadow-md scale-105"
-                                                        : "bg-background text-muted-foreground border-border hover:border-primary/50"
+                                                    ? "bg-primary text-primary-foreground border-primary shadow-md scale-105"
+                                                    : "bg-background text-muted-foreground border-border hover:border-primary/50"
                                                     }`}
                                             >
                                                 {tech.icon && tech.icon.startsWith('/uploads') ? (
@@ -366,78 +366,102 @@ export default function ProjectsPanel() {
                                 </div>
                             </div>
 
-                            <div className="border-t pt-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
-                                {/* Architecture */}
-                                <div className="space-y-4">
-                                    <h4 className="font-bold flex items-center gap-2"><Layers className="w-4 h-4" /> Arquitectura de Software</h4>
-                                    <div className="p-4 rounded-xl border bg-background/50 space-y-4">
-                                        <div>
-                                            <label className="text-xs font-bold uppercase text-muted-foreground">Frontend</label>
-                                            <input
-                                                type="text"
-                                                className="w-full mt-1 rounded-md border bg-background px-3 py-2 text-sm"
-                                                placeholder="Ej. Next.js 14, TailwindCSS"
-                                                value={formData.architecture.frontend}
-                                                onChange={(e) => setFormData({ ...formData, architecture: { ...formData.architecture, frontend: e.target.value } })}
-                                            />
-                                        </div>
-                                        <div>
-                                            <label className="text-xs font-bold uppercase text-muted-foreground">Backend</label>
-                                            <input
-                                                type="text"
-                                                className="w-full mt-1 rounded-md border bg-background px-3 py-2 text-sm"
-                                                placeholder="Ej. NestJS, Express"
-                                                value={formData.architecture.backend}
-                                                onChange={(e) => setFormData({ ...formData, architecture: { ...formData.architecture, backend: e.target.value } })}
-                                            />
-                                        </div>
-                                        <div>
-                                            <label className="text-xs font-bold uppercase text-muted-foreground">Base de Datos</label>
-                                            <input
-                                                type="text"
-                                                className="w-full mt-1 rounded-md border bg-background px-3 py-2 text-sm"
-                                                placeholder="Ej. MongoDB Atlas, PostgreSQL"
-                                                value={formData.architecture.database}
-                                                onChange={(e) => setFormData({ ...formData, architecture: { ...formData.architecture, database: e.target.value } })}
-                                            />
-                                        </div>
-                                    </div>
+                            {/* Unified Technical Specifications */}
+                            <div className="border-t pt-8 space-y-6">
+                                <div className="flex items-center justify-between">
+                                    <h4 className="font-bold text-lg flex items-center gap-2">
+                                        <Cpu className="w-5 h-5 text-primary" /> Especificaciones Técnicas
+                                    </h4>
+                                    <p className="text-xs text-muted-foreground italic">Completa los campos relevantes para el proyecto.</p>
                                 </div>
 
-                                {/* Hardware */}
-                                <div className="space-y-4">
-                                    <h4 className="font-bold flex items-center gap-2 text-orange-500"><Layers className="w-4 h-4" /> Hardware / IoT (Opcional)</h4>
-                                    <div className="p-4 rounded-xl border bg-background/50 space-y-4">
-                                        <div>
-                                            <label className="text-xs font-bold uppercase text-muted-foreground">Microcontrolador</label>
-                                            <input
-                                                type="text"
-                                                className="w-full mt-1 rounded-md border bg-background px-3 py-2 text-sm"
-                                                placeholder="Ej. ESP32, Arduino Uno"
-                                                value={formData.hardware.microcontroller}
-                                                onChange={(e) => setFormData({ ...formData, hardware: { ...formData.hardware, microcontroller: e.target.value } })}
-                                            />
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-6 rounded-2xl border bg-muted/5 shadow-inner">
+                                    {/* Software Group */}
+                                    <div className="space-y-4">
+                                        <h5 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2 border-b pb-2">
+                                            <Layers className="w-3 h-3" /> Software
+                                        </h5>
+                                        <div className="space-y-4">
+                                            <div>
+                                                <label className="text-xs font-semibold mb-1 block">Frontend</label>
+                                                <input
+                                                    type="text"
+                                                    className="w-full rounded-lg border bg-background px-3 py-2 text-sm focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                                                    placeholder="Ej. Next.js 14, React"
+                                                    value={formData.architecture.frontend}
+                                                    onChange={(e) => setFormData({ ...formData, architecture: { ...formData.architecture, frontend: e.target.value } })}
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="text-xs font-semibold mb-1 block">Backend</label>
+                                                <input
+                                                    type="text"
+                                                    className="w-full rounded-lg border bg-background px-3 py-2 text-sm focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                                                    placeholder="Ej. NestJS, Express"
+                                                    value={formData.architecture.backend}
+                                                    onChange={(e) => setFormData({ ...formData, architecture: { ...formData.architecture, backend: e.target.value } })}
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="text-xs font-semibold mb-1 block">Base de Datos</label>
+                                                <input
+                                                    type="text"
+                                                    className="w-full rounded-lg border bg-background px-3 py-2 text-sm focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                                                    placeholder="Ej. MongoDB, PostgreSQL"
+                                                    value={formData.architecture.database}
+                                                    onChange={(e) => setFormData({ ...formData, architecture: { ...formData.architecture, database: e.target.value } })}
+                                                />
+                                            </div>
                                         </div>
-                                        <div>
-                                            <label className="text-xs font-bold uppercase text-muted-foreground">Sensores (Sep. por comas)</label>
-                                            <input
-                                                type="text"
-                                                className="w-full mt-1 rounded-md border bg-background px-3 py-2 text-sm"
-                                                placeholder="Ej. DHT11, HC-SR04"
-                                                value={formData.hardware.sensors}
-                                                onChange={(e) => setFormData({ ...formData, hardware: { ...formData.hardware, sensors: e.target.value } })}
-                                            />
+                                    </div>
+
+                                    {/* Hardware Group */}
+                                    <div className="space-y-4">
+                                        <h5 className="text-[10px] font-bold uppercase tracking-widest text-orange-500 flex items-center gap-2 border-b pb-2 border-orange-500/20">
+                                            <Cpu className="w-3 h-3" /> Hardware / IoT
+                                        </h5>
+                                        <div className="space-y-4">
+                                            <div>
+                                                <label className="text-xs font-semibold mb-1 block">Microcontrolador</label>
+                                                <input
+                                                    type="text"
+                                                    className="w-full rounded-lg border bg-background px-3 py-2 text-sm focus:ring-2 focus:ring-orange-500/20 outline-none transition-all"
+                                                    placeholder="Ej. ESP32, Arduino"
+                                                    value={formData.hardware.microcontroller}
+                                                    onChange={(e) => setFormData({ ...formData, hardware: { ...formData.hardware, microcontroller: e.target.value } })}
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="text-xs font-semibold mb-1 block">Sensores</label>
+                                                <input
+                                                    type="text"
+                                                    className="w-full rounded-lg border bg-background px-3 py-2 text-sm focus:ring-2 focus:ring-orange-500/20 outline-none transition-all"
+                                                    placeholder="Ej. DHT11, HC-SR04"
+                                                    value={formData.hardware.sensors}
+                                                    onChange={(e) => setFormData({ ...formData, hardware: { ...formData.hardware, sensors: e.target.value } })}
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="text-xs font-semibold mb-1 block">Conectividad</label>
+                                                <input
+                                                    type="text"
+                                                    className="w-full rounded-lg border bg-background px-3 py-2 text-sm focus:ring-2 focus:ring-orange-500/20 outline-none transition-all"
+                                                    placeholder="Ej. WiFi, LoRaWAN"
+                                                    value={formData.hardware.connectivity}
+                                                    onChange={(e) => setFormData({ ...formData, hardware: { ...formData.hardware, connectivity: e.target.value } })}
+                                                />
+                                            </div>
                                         </div>
-                                        <div>
-                                            <label className="text-xs font-bold uppercase text-muted-foreground">Conectividad</label>
-                                            <input
-                                                type="text"
-                                                className="w-full mt-1 rounded-md border bg-background px-3 py-2 text-sm"
-                                                placeholder="Ej. WiFi, Bluetooth LE, LoRaWAN"
-                                                value={formData.hardware.connectivity}
-                                                onChange={(e) => setFormData({ ...formData, hardware: { ...formData.hardware, connectivity: e.target.value } })}
-                                            />
+                                    </div>
+
+                                    {/* Future expansion or project extra info */}
+                                    <div className="hidden lg:flex flex-col items-center justify-center border-l pl-6 border-dashed border-muted-foreground/20 text-center">
+                                        <div className="p-4 rounded-full bg-primary/10 mb-2">
+                                            <Save className="w-8 h-8 text-primary opacity-40" />
                                         </div>
+                                        <p className="text-[10px] text-muted-foreground max-w-[150px]">
+                                            Estos detalles aparecerán en la ficha técnica del proyecto para mayor claridad.
+                                        </p>
                                     </div>
                                 </div>
                             </div>
