@@ -142,7 +142,8 @@ export class DashboardController {
         // Try Portainer API if configured
         if (portainerUrl && portainerToken) {
             try {
-                const response = await axios.get(`${portainerUrl}/api/endpoints/${endpointId}/docker/containers/json`, {
+                // Add ?all=1 to see stopped containers too
+                const response = await axios.get(`${portainerUrl}/api/endpoints/${endpointId}/docker/containers/json?all=1`, {
                     headers: { 'X-API-Key': portainerToken }
                 });
 
@@ -150,7 +151,7 @@ export class DashboardController {
                     id: c.Id.substring(0, 12),
                     name: c.Names[0].replace(/^\//, ''),
                     status: c.Status,
-                    state: c.State
+                    state: c.State // 'running' or 'exited'
                 }));
             } catch (error) {
                 console.error("Portainer API failed, falling back to local docker", error.message);
@@ -162,12 +163,14 @@ export class DashboardController {
         if (platform !== 'linux') {
             return [
                 { id: 'dev-1', name: 'Frontend (Dev Módo)', status: 'Up 2 hours', state: 'running' },
-                { id: 'dev-2', name: 'Backend (Dev Módo)', status: 'Up 2 hours', state: 'running' }
+                { id: 'dev-2', name: 'Backend (Dev Módo)', status: 'Up 2 hours', state: 'running' },
+                { id: 'dev-3', name: 'Database (Stopped)', status: 'Exited (0) 5 mins ago', state: 'exited' }
             ];
         }
 
         try {
-            const { stdout } = await execAsync('docker ps --format "{{.ID}}|{{.Names}}|{{.Status}}|{{.State}}"');
+            // Added -a to see all containers
+            const { stdout } = await execAsync('docker ps -a --format "{{.ID}}|{{.Names}}|{{.Status}}|{{.State}}"');
             const lines = stdout.trim().split('\n');
             if (!lines[0]) return [];
 
