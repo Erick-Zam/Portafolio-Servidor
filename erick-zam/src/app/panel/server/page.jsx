@@ -21,8 +21,6 @@ import {
     AlertTriangle,
     Lock,
     Unlock,
-    Shield,
-    ShieldAlert,
     Settings
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -83,8 +81,7 @@ export default function ServerPage() {
     const [showLogsModal, setShowLogsModal] = useState(false);
     const [actionLoading, setActionLoading] = useState(null);
 
-    // New States for Security
-    const [isAdminMode, setIsAdminMode] = useState(false);
+    // Security State: List of protected containers
     const [protectedContainers, setProtectedContainers] = useState([]);
 
     // Initialize/Load protected containers from localStorage
@@ -98,34 +95,27 @@ export default function ServerPage() {
         }
     }, []);
 
-    const toggleAdminMode = async () => {
-        if (isAdminMode) {
-            setIsAdminMode(false);
-            Swal.fire({
-                icon: 'info',
-                title: 'Modo Seguro Activado',
-                text: 'La protección de contenedores está activa nuevamente.',
-                background: '#09090b',
-                color: '#fff',
-                timer: 2000,
-                showConfirmButton: false
-            });
-            return;
-        }
+    // Toggle protection for a specific container with Password Verification
+    const handleToggleProtection = async (containerName) => {
+        const isCurrentlyProtected = protectedContainers.some(p => containerName.includes(p));
+        const actionText = isCurrentlyProtected ? "Desbloquear" : "Bloquear";
 
-        const { value: formValues } = await Swal.fire({
-            title: 'Desbloquear Gestión',
+        const { value: password } = await Swal.fire({
+            title: `${actionText} Contenedor`,
             html: `
-                <p class="text-sm text-gray-400 mb-4">Ingresa tus credenciales para administrar protecciones.</p>
-                <input id="swal-email" class="swal2-input" placeholder="Email" type="email">
+                <p class="text-sm text-gray-400 mb-4">
+                    Ingresa tu contraseña para <b>${isCurrentlyProtected ? 'quitar' : 'activar'}</b> la protección de 
+                    <span class="text-primary font-bold">${containerName}</span>.
+                </p>
+                <input id="swal-email" class="swal2-input" placeholder="Email (Admin)" type="email">
                 <input id="swal-password" class="swal2-input" placeholder="Contraseña" type="password">
             `,
             background: '#09090b',
             color: '#fff',
             focusConfirm: false,
             showCancelButton: true,
-            confirmButtonText: 'Desbloquear',
-            confirmButtonColor: '#3b82f6',
+            confirmButtonText: isCurrentlyProtected ? 'Desbloquear' : 'Bloquear',
+            confirmButtonColor: isCurrentlyProtected ? '#ef4444' : '#3b82f6',
             cancelButtonText: 'Cancelar',
             preConfirm: () => {
                 return [
@@ -135,27 +125,28 @@ export default function ServerPage() {
             }
         });
 
-        if (formValues) {
-            const [email, password] = formValues;
-            if (!email || !password) {
-                Swal.fire({ icon: 'warning', title: 'Faltan datos', background: '#09090b', color: '#fff' });
-                return;
-            }
+        if (password) {
+            const [email, pass] = password;
+            if (!email || !pass) return;
 
             try {
-                await axios.post(`${API_URL}/auth/login`, { email, password });
-                setIsAdminMode(true);
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Modo Admin Activado',
-                    text: 'Ahora puedes editar protecciones y forzar acciones.',
-                    background: '#09090b',
-                    color: '#fff',
-                    timer: 2000,
-                    showConfirmButton: false
-                });
+                // Verify credentials
+                await axios.post(`${API_URL}/auth/login`, { email, password: pass });
+
+                // If success, toggle protection
+                let newProtected;
+                if (isCurrentlyProtected) {
+                    newProtected = protectedContainers.filter(p => !containerName.includes(p));
+                    Swal.fire({ icon: 'success', title: 'Desbloqueado', text: 'El contenedor ahora puede ser detenido o eliminado.', background: '#09090b', color: '#fff', timer: 2000, showConfirmButton: false });
+                } else {
+                    newProtected = [...protectedContainers, containerName];
+                    Swal.fire({ icon: 'success', title: 'Bloqueado', text: 'El contenedor está protegido contra cambios de estado.', background: '#09090b', color: '#fff', timer: 2000, showConfirmButton: false });
+                }
+
+                setProtectedContainers(newProtected);
+                localStorage.setItem('protectedContainers', JSON.stringify(newProtected));
+
             } catch (error) {
-                console.error("Auth failed:", error);
                 Swal.fire({
                     icon: 'error',
                     title: 'Acceso Denegado',
@@ -165,21 +156,6 @@ export default function ServerPage() {
                 });
             }
         }
-    };
-
-    const toggleProtection = (containerName) => {
-        if (!isAdminMode) return;
-
-        let newProtected;
-        // Use simpler logic: exact match or includes? Let's check against name.
-        if (protectedContainers.includes(containerName)) {
-            newProtected = protectedContainers.filter(p => p !== containerName);
-        } else {
-            newProtected = [...protectedContainers, containerName];
-        }
-
-        setProtectedContainers(newProtected);
-        localStorage.setItem('protectedContainers', JSON.stringify(newProtected));
     };
 
     const fetchData = async () => {
@@ -202,13 +178,13 @@ export default function ServerPage() {
 
     const handleContainerAction = async (id, action, containerName) => {
         // Validation for protected containers
-        const isProtected = !isAdminMode && protectedContainers.some(name => containerName.toLowerCase().includes(name.toLowerCase()));
+        const isProtected = protectedContainers.some(name => containerName.toLowerCase().includes(name.toLowerCase()));
 
         if (isProtected && (action === 'stop' || action === 'delete')) {
             Swal.fire({
                 icon: 'error',
                 title: 'Acción Bloqueada',
-                text: `El contenedor "${containerName}" está protegido. Desbloquea el panel para realizar esta acción.`,
+                html: `El contenedor <b>${containerName}</b> está protegido via <i class="fas fa-lock"></i>.<br/>Desbloquéalo primero usando el botón de candado.`,
                 background: '#09090b',
                 color: '#fff',
                 confirmButtonColor: '#3b82f6'
@@ -302,19 +278,7 @@ export default function ServerPage() {
                     </p>
                 </div>
                 <div className="flex items-center gap-3">
-                    <button
-                        onClick={toggleAdminMode}
-                        className={cn(
-                            "inline-flex items-center gap-2 px-4 py-2 rounded-xl border transition-all active:scale-95 shadow-lg",
-                            isAdminMode
-                                ? "bg-red-500 text-white border-red-600 hover:bg-red-600 shadow-red-500/20"
-                                : "bg-background/50 backdrop-blur-md hover:bg-muted border-input"
-                        )}
-                        title={isAdminMode ? "Bloquear Gestión" : "Desbloquear Gestión"}
-                    >
-                        {isAdminMode ? <Unlock className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
-                        <span className="text-sm font-bold">{isAdminMode ? "Desbloqueado" : "Bloqueado"}</span>
-                    </button>
+
 
                     <button
                         onClick={fetchData}
@@ -448,7 +412,6 @@ export default function ServerPage() {
                                     <th className="px-6 py-4">Uptime / Status</th>
                                     <th className="px-6 py-4">Acciones</th>
                                     <th className="px-6 py-4 text-right">ID</th>
-                                    {isAdminMode && <th className="px-6 py-4 text-center">Protección</th>}
                                 </tr>
                             </thead>
                             <tbody className="divide-y">
@@ -464,9 +427,7 @@ export default function ServerPage() {
                                                         container.state === 'running' ? "bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]" : "bg-red-500"
                                                     )} />
                                                     <span className="font-bold text-sm tracking-tight">{container.name}</span>
-                                                    {isProtected && !isAdminMode && (
-                                                        <Shield className="h-3 w-3 text-blue-500/60" />
-                                                    )}
+                                                    {isProtected && <Lock className="h-3 w-3 text-red-500/50" />}
                                                 </div>
                                             </td>
                                             <td className="px-6 py-4">
@@ -482,6 +443,20 @@ export default function ServerPage() {
                                             </td>
                                             <td className="px-6 py-4">
                                                 <div className="flex items-center gap-2">
+                                                    {/* PROTECTION TOGGLE */}
+                                                    <button
+                                                        onClick={() => handleToggleProtection(container.name)}
+                                                        className={cn(
+                                                            "p-1.5 rounded-lg transition-all mr-2",
+                                                            isProtected
+                                                                ? "bg-red-500/10 text-red-500 hover:bg-red-500/20 border border-red-500/20"
+                                                                : "bg-muted text-muted-foreground hover:bg-primary/10 hover:text-primary hover:border-primary/20 border border-transparent"
+                                                        )}
+                                                        title={isProtected ? "Click para DESBLOQUEAR (Requiere contraseña)" : "Click para BLOQUEAR (Requiere contraseña)"}
+                                                    >
+                                                        {isProtected ? <Lock className="h-4 w-4" /> : <Unlock className="h-4 w-4" />}
+                                                    </button>
+
                                                     {container.state !== 'running' ? (
                                                         <button
                                                             onClick={() => handleContainerAction(container.id, 'start', container.name)}
@@ -496,7 +471,7 @@ export default function ServerPage() {
                                                             onClick={() => handleContainerAction(container.id, 'stop', container.name)}
                                                             disabled={actionLoading === container.id}
                                                             className={cn("p-1.5 rounded-lg transition-colors",
-                                                                (isProtected && !isAdminMode)
+                                                                isProtected
                                                                     ? "bg-gray-500/10 text-gray-500 cursor-not-allowed opacity-50"
                                                                     : "bg-yellow-500/10 text-yellow-600 hover:bg-yellow-500/20"
                                                             )}
@@ -527,7 +502,7 @@ export default function ServerPage() {
                                                         }}
                                                         disabled={actionLoading === container.id}
                                                         className={cn("p-1.5 rounded-lg transition-colors",
-                                                            (isProtected && !isAdminMode)
+                                                            isProtected
                                                                 ? "bg-gray-500/10 text-gray-500 cursor-not-allowed opacity-50"
                                                                 : "bg-red-500/10 text-red-600 hover:bg-red-500/20"
                                                         )}
@@ -540,25 +515,11 @@ export default function ServerPage() {
                                             <td className="px-6 py-4 text-right text-xs font-mono text-muted-foreground">
                                                 {container.id}
                                             </td>
-                                            {isAdminMode && (
-                                                <td className="px-6 py-4 text-center">
-                                                    <button
-                                                        onClick={() => toggleProtection(container.name)}
-                                                        className={cn(
-                                                            "p-2 rounded-lg transition-all",
-                                                            isProtected ? "bg-blue-500/20 text-blue-500" : "bg-muted text-muted-foreground hover:bg-blue-500/10 hover:text-blue-500"
-                                                        )}
-                                                        title={isProtected ? "Desproteger" : "Proteger"}
-                                                    >
-                                                        {isProtected ? <Shield className="h-4 w-4" /> : <ShieldAlert className="h-4 w-4" />}
-                                                    </button>
-                                                </td>
-                                            )}
                                         </tr>
                                     );
                                 }) : (
                                     <tr>
-                                        <td colSpan={isAdminMode ? "6" : "5"} className="px-6 py-10 text-center text-muted-foreground italic">
+                                        <td colSpan="5" className="px-6 py-10 text-center text-muted-foreground italic">
                                             No se encontraron contenedores corriendo o Docker no está accesible.
                                         </td>
                                     </tr>
