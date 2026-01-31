@@ -904,9 +904,10 @@ export default function ServerPage() {
                                 {selectedLogs?.type === 'pm2' ? (
                                     <div className="flex flex-col gap-0">
                                         {(() => {
+                                            const stripAnsi = (str) => str?.replace(/\x1B\[[0-9;]*[a-zA-Z]/g, '') || '';
                                             const parts = selectedLogs.content.split('--- ERROR LOGS ---');
-                                            const outLog = parts[0]?.replace('--- OUT LOGS ---', '').trim();
-                                            const errLog = parts[1]?.trim();
+                                            const outLog = stripAnsi(parts[0]?.replace('--- OUT LOGS ---', '').trim());
+                                            const errLog = stripAnsi(parts[1]?.trim());
 
                                             return (
                                                 <>
