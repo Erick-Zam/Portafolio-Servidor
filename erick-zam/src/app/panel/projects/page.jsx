@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
 import Cookies from 'js-cookie';
-import { Plus, Trash2, Edit2, X, Upload, Save, Eye, Layers } from "lucide-react";
+import { Plus, Trash2, Edit2, X, Upload, Save, Eye, Layers, Cpu } from "lucide-react";
 import Swal from 'sweetalert2';
 
 export default function ProjectsPanel() {
