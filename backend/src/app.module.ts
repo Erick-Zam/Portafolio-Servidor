@@ -11,6 +11,7 @@ import { ProfileModule } from './profile/profile.module';
 import { MessagesModule } from './messages/messages.module';
 import { TechnologiesModule } from './technologies/technologies.module';
 import { DashboardModule } from './dashboard/dashboard.module';
+import { ActivityLogsModule } from './activity-logs/activity-logs.module';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { DashboardModule } from './dashboard/dashboard.module';
     MessagesModule,
     TechnologiesModule,
     DashboardModule,
+    ActivityLogsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

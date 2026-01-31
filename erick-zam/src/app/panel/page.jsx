@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from 'react';
 import axios from 'axios';
-import { Eye, Briefcase, User } from 'lucide-react';
+import { Eye, Briefcase, Activity } from 'lucide-react';
 
 export default function PanelPage() {
     const [stats, setStats] = useState({ visits: 0, projects: 0, messages: 0 });
@@ -12,27 +12,33 @@ export default function PanelPage() {
         status: "operational"
     });
 
+    const [activities, setActivities] = useState([]);
+
     useEffect(() => {
         const fetchData = async () => {
             const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
             try {
-                const [profileRes, projectsRes, statsRes, logsRes] = await Promise.all([
+                const [profileRes, projectsRes, statsRes, activitiesRes, messagesRes] = await Promise.all([
                     axios.get(`${API_URL}/profile`).catch(() => ({ data: {} })),
                     axios.get(`${API_URL}/projects`).catch(() => ({ data: [] })),
                     axios.get(`${API_URL}/dashboard/stats`).catch(() => ({ data: {} })),
-                    axios.get(`${API_URL}/dashboard/logs`).catch(() => ({ data: [] }))
+                    axios.get(`${API_URL}/activity-logs?limit=5`).catch(() => ({ data: [] })),
+                    axios.get(`${API_URL}/messages`).catch(() => ({ data: [] }))
                 ]);
 
                 setStats({
                     visits: profileRes.data.visits || 0,
                     projects: projectsRes.data.length || 0,
+                    messages: messagesRes.data.length || 0
                 });
 
                 if (statsRes.data.cpu) {
                     setServerStatus(statsRes.data);
                 }
 
-                // TODO: Store logs in state if needed, currently using static mock below but updated structure is ready
+                if (Array.isArray(activitiesRes.data)) {
+                    setActivities(activitiesRes.data);
+                }
             } catch (e) {
                 console.error(e);
             }
@@ -54,7 +60,7 @@ export default function PanelPage() {
             </div>
 
             {/* KPI Cards */}
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 <div className="rounded-xl border bg-card text-card-foreground shadow p-6 flex flex-col justify-between hover:shadow-md transition-shadow">
                     <div>
                         <div className="flex items-center justify-between">
@@ -94,6 +100,20 @@ export default function PanelPage() {
                         <div className="mt-4">
                             <div className="text-xl font-bold capitalize text-green-600 dark:text-green-400">{serverStatus.status}</div>
                             <p className="text-xs text-muted-foreground">Uptime: {serverStatus.uptime}</p>
+                        </div>
+                    </div>
+                </div>
+                <div className="rounded-xl border bg-card text-card-foreground shadow p-6 flex flex-col justify-between hover:shadow-md transition-shadow">
+                    <div>
+                        <div className="flex items-center justify-between">
+                            <h3 className="text-sm font-medium text-muted-foreground">Mensajes</h3>
+                            <div className="p-2 bg-orange-100 dark:bg-orange-900/20 rounded-lg">
+                                <Activity className="h-4 w-4 text-orange-600 dark:text-orange-400" />
+                            </div>
+                        </div>
+                        <div className="mt-4 flex items-baseline gap-2">
+                            <div className="text-3xl font-bold">{stats.messages}</div>
+                            <span className="text-xs text-muted-foreground">Recibidos</span>
                         </div>
                     </div>
                 </div>
@@ -150,32 +170,31 @@ export default function PanelPage() {
                         <div>
                             <div className="flex justify-between text-sm mb-1">
                                 <span className="text-muted-foreground">Storage</span>
-                                <span className="font-medium">{serverStatus.storage || '2.4 GB / 5 GB'}</span>
+                                <span className="font-medium">{serverStatus.storage || '---'}</span>
                             </div>
                             <div className="h-2 bg-muted rounded-full overflow-hidden">
-                                <div className="h-full bg-orange-500 rounded-full" style={{ width: '45%' }} />
+                                <div className="h-full bg-orange-500 rounded-full" style={{ width: `${serverStatus.storagePercent || serverStatus.disk || 0}%` }} />
                             </div>
                         </div>
                     </div>
 
                     <div className="pt-4 border-t">
-                        <h4 className="font-medium text-sm mb-3">Logs Recientes</h4>
-                        <div className="space-y-2">
-                            <div className="flex items-center gap-2 text-xs">
-                                <div className="w-1.5 h-1.5 rounded-full bg-green-500" />
-                                <span className="text-muted-foreground">10:42 AM</span>
-                                <span>Backup completed success...</span>
-                            </div>
-                            <div className="flex items-center gap-2 text-xs">
-                                <div className="w-1.5 h-1.5 rounded-full bg-blue-500" />
-                                <span className="text-muted-foreground">09:30 AM</span>
-                                <span>New user profile update</span>
-                            </div>
-                            <div className="flex items-center gap-2 text-xs">
-                                <div className="w-1.5 h-1.5 rounded-full bg-yellow-500" />
-                                <span className="text-muted-foreground">08:15 AM</span>
-                                <span>High api latency warning</span>
-                            </div>
+                        <h4 className="font-medium text-sm mb-3 flex items-center gap-2">
+                            <Activity className="h-4 w-4 text-primary" />
+                            Actividad Reciente
+                        </h4>
+                        <div className="space-y-3">
+                            {activities.length > 0 ? activities.map((log, i) => (
+                                <div key={i} className="flex flex-col gap-1 text-xs border-l-2 border-muted pl-3 relative">
+                                    <div className="flex items-center justify-between">
+                                        <span className="font-semibold text-foreground/80">{log.action.replace('_', ' ')}</span>
+                                        <span className="text-muted-foreground scale-90">{new Date(log.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                    </div>
+                                    <span className="text-muted-foreground line-clamp-1" title={log.description}>{log.description}</span>
+                                </div>
+                            )) : (
+                                <div className="text-center py-4 text-xs text-muted-foreground">No recent activity</div>
+                            )}
                         </div>
                     </div>
                 </div>
