@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from 'react';
 import axios from 'axios';
+import Cookies from 'js-cookie';
 import { Plus, Trash2, Edit, Save, X, Cpu } from 'lucide-react';
 import { getTechIcon } from '@/components/TechIcons';
 import Swal from 'sweetalert2';
@@ -45,7 +46,10 @@ export default function TechnologiesPage() {
         if (!result.isConfirmed) return;
 
         try {
-            await axios.delete(`${API_URL}/technologies/${id}`);
+            const token = Cookies.get('token');
+            await axios.delete(`${API_URL}/technologies/${id}`, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
             setTechnologies(technologies.filter(t => t._id !== id));
             Swal.fire({ title: 'Eliminado', icon: 'success', timer: 1500, showConfirmButton: false, background: '#09090b', color: '#fff' });
         } catch (error) {
@@ -76,16 +80,18 @@ export default function TechnologiesPage() {
                 formData.append('image', selectedFile);
             }
 
+            const token = Cookies.get('token');
+            const headers = {
+                'Content-Type': 'multipart/form-data',
+                Authorization: `Bearer ${token}`
+            };
+
             let res;
             if (currentTech._id) {
-                res = await axios.put(`${API_URL}/technologies/${currentTech._id}`, formData, {
-                    headers: { 'Content-Type': 'multipart/form-data' }
-                });
+                res = await axios.put(`${API_URL}/technologies/${currentTech._id}`, formData, { headers });
                 setTechnologies(technologies.map(t => t._id === currentTech._id ? res.data : t));
             } else {
-                res = await axios.post(`${API_URL}/technologies`, formData, {
-                    headers: { 'Content-Type': 'multipart/form-data' }
-                });
+                res = await axios.post(`${API_URL}/technologies`, formData, { headers });
                 setTechnologies([...technologies, res.data]);
             }
             setIsEditing(false);

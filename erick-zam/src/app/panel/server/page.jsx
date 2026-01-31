@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from 'react';
 import axios from 'axios';
+import Cookies from 'js-cookie';
 import {
     Activity,
     Server,
@@ -161,10 +162,13 @@ export default function ServerPage() {
     const fetchData = async () => {
         setRefreshing(true);
         const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+        const token = Cookies.get('token');
+        const config = { headers: { Authorization: `Bearer ${token}` } };
+
         try {
             const [statsRes, containersRes] = await Promise.all([
-                axios.get(`${baseUrl}/dashboard/stats`).catch(() => ({ data: {} })),
-                axios.get(`${baseUrl}/dashboard/containers`).catch(() => ({ data: [] }))
+                axios.get(`${baseUrl}/dashboard/stats`, config).catch(() => ({ data: {} })),
+                axios.get(`${baseUrl}/dashboard/containers`, config).catch(() => ({ data: [] }))
             ]);
             setStats(statsRes.data);
             setContainers(containersRes.data);
@@ -210,8 +214,11 @@ export default function ServerPage() {
 
         setActionLoading(id);
         const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+        const token = Cookies.get('token');
+        const config = { headers: { Authorization: `Bearer ${token}` } };
+
         try {
-            await axios.get(`${baseUrl}/dashboard/containers/${id}/${action}`);
+            await axios.get(`${baseUrl}/dashboard/containers/${id}/${action}`, config);
 
             Swal.fire({
                 icon: 'success',
@@ -241,8 +248,11 @@ export default function ServerPage() {
     const fetchLogs = async (id) => {
         setActionLoading(id);
         const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+        const token = Cookies.get('token');
+        const config = { headers: { Authorization: `Bearer ${token}` } };
+
         try {
-            const res = await axios.get(`${baseUrl}/dashboard/containers/${id}/logs`);
+            const res = await axios.get(`${baseUrl}/dashboard/containers/${id}/logs`, config);
             setSelectedLogs({ id, content: res.data.logs || "No logs available." });
             setShowLogsModal(true);
         } catch (error) {

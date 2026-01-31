@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import axios from "axios";
+import Cookies from 'js-cookie';
 import { Plus, Trash2, Edit2, X, Upload, Save, Eye, Layers } from "lucide-react";
 import Swal from 'sweetalert2';
 
@@ -52,7 +53,10 @@ export default function ProjectsPanel() {
 
     const fetchProjects = async () => {
         try {
-            const res = await axios.get(API_URL);
+            const token = Cookies.get('token');
+            const res = await axios.get(API_URL, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
             setProjects(res.data);
             setFilteredProjects(res.data);
         } catch (error) {
@@ -90,7 +94,6 @@ export default function ProjectsPanel() {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    // ... handleFeatureAdd, handleFeatureChange, handleFeatureRemove omitted for brevity, logic remains same but needs to be included ...
     const handleFeatureAdd = () => {
         setFeaturesList([...featuresList, { title: "", description: "" }]);
     };
@@ -143,15 +146,17 @@ export default function ProjectsPanel() {
         }
 
         try {
+            const token = Cookies.get('token');
+            const headers = {
+                "Content-Type": "multipart/form-data",
+                Authorization: `Bearer ${token}`
+            };
+
             if (isEditing) {
-                await axios.patch(`${API_URL}/${editId}`, data, {
-                    headers: { "Content-Type": "multipart/form-data" },
-                });
+                await axios.patch(`${API_URL}/${editId}`, data, { headers });
                 Swal.fire({ title: 'Actualizado', text: 'Proyecto actualizado correctamente', icon: 'success', timer: 1500, showConfirmButton: false, background: '#09090b', color: '#fff' });
             } else {
-                await axios.post(API_URL, data, {
-                    headers: { "Content-Type": "multipart/form-data" },
-                });
+                await axios.post(API_URL, data, { headers });
                 Swal.fire({ title: 'Creado', text: 'Proyecto creado correctamente', icon: 'success', timer: 1500, showConfirmButton: false, background: '#09090b', color: '#fff' });
             }
             handleCancel();
@@ -180,7 +185,10 @@ export default function ProjectsPanel() {
         if (!result.isConfirmed) return;
 
         try {
-            await axios.delete(`${API_URL}/${id}`);
+            const token = Cookies.get('token');
+            await axios.delete(`${API_URL}/${id}`, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
             Swal.fire({ title: 'Eliminado', icon: 'success', timer: 1500, showConfirmButton: false, background: '#09090b', color: '#fff' });
             fetchProjects();
         } catch (error) {
