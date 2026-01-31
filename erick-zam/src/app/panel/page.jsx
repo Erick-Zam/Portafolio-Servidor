@@ -150,16 +150,16 @@ export default function PanelPage() {
                     </div>
                     <div className="h-64 flex items-end justify-between gap-2">
                         {trafficData.map((value, i) => (
-                            <div key={i} className="flex-1 flex flex-col items-center gap-2 group">
+                            <div key={i} className="flex-1 flex flex-col items-center gap-2 group h-full justify-end">
                                 <div
-                                    className="w-full bg-primary/20 dark:bg-primary/20 rounded-t-lg relative group-hover:bg-primary/40 transition-colors"
+                                    className="w-full bg-emerald-500 dark:bg-emerald-500/80 rounded-t-md relative group-hover:bg-emerald-400 transition-all duration-300 shadow-[0_0_15px_rgba(16,185,129,0.2)]"
                                     style={{ height: `${(value / maxTraffic) * 100}%` }}
                                 >
-                                    <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-popover text-popover-foreground text-xs py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity">
-                                        {value}
+                                    <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-popover text-popover-foreground text-xs py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity border font-bold pointer-events-none">
+                                        {value} visitas
                                     </div>
                                 </div>
-                                <span className="text-xs text-muted-foreground">Day {i + 1}</span>
+                                <span className="text-xs text-muted-foreground font-medium">Día {i + 1}</span>
                             </div>
                         ))}
                     </div>
