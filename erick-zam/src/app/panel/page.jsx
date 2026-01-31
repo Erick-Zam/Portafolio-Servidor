@@ -197,39 +197,56 @@ export default function PanelPage() {
                         </div>
                     </div>
 
-                    <div className="pt-4 border-t">
-                        <h4 className="font-medium text-sm mb-3 flex items-center gap-2">
-                            <Activity className="h-4 w-4 text-primary" />
-                            Actividad Reciente
-                        </h4>
-                        <div className="space-y-4 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
-                            {activities.length > 0 ? activities.map((log, i) => (
-                                <div key={i} className="flex gap-3 items-start group">
-                                    <div className={`mt-0.5 w-2 h-2 rounded-full shrink-0 ${log.action.includes('DELETE') || log.action.includes('fail') ? 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.5)]' :
-                                        log.action.includes('UPDATE') || log.action.includes('EDIT') ? 'bg-yellow-500 shadow-[0_0_8px_rgba(234,179,8,0.5)]' :
-                                            'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.5)]'
-                                        }`} />
-                                    <div className="flex-1 space-y-0.5">
-                                        <div className="flex justify-between items-start">
-                                            <p className="text-xs font-bold text-foreground group-hover:text-primary transition-colors">
-                                                {log.action.replace(/_/g, ' ')}
-                                            </p>
-                                            <span className="text-[10px] text-muted-foreground whitespace-nowrap ml-2 opacity-70">
-                                                {new Date(log.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                                            </span>
-                                        </div>
-                                        <p className="text-xs text-muted-foreground leading-snug break-words">
+                </div>
+            </div>
+
+            {/* Activity Logs Section - Full Width Card */}
+            <div className="rounded-xl border bg-card p-6 shadow">
+                <div className="flex items-center justify-between mb-6">
+                    <h3 className="font-bold text-lg flex items-center gap-2">
+                        <Activity className="h-5 w-5 text-primary" />
+                        Registro de Actividad
+                    </h3>
+                    <span className="text-xs text-muted-foreground bg-muted px-3 py-1 rounded-full">
+                        Últimos {activities.length} eventos
+                    </span>
+                </div>
+
+                <div className="overflow-x-auto">
+                    <div className="space-y-4">
+                        {activities.length > 0 ? activities.map((log, i) => (
+                            <div key={i} className="flex gap-4 items-start p-4 hover:bg-muted/30 rounded-lg transition-colors border border-transparent hover:border-muted cursor-default group">
+                                <div className={`mt-1.5 w-3 h-3 rounded-full shrink-0 shadow-sm ${log.action.includes('DELETE') || log.action.includes('fail') ? 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.4)]' :
+                                    log.action.includes('UPDATE') || log.action.includes('EDIT') ? 'bg-yellow-500 shadow-[0_0_8px_rgba(234,179,8,0.4)]' :
+                                        'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]'
+                                    }`} />
+                                <div className="flex-1 grid grid-cols-1 md:grid-cols-12 gap-2 items-start">
+                                    <div className="md:col-span-3">
+                                        <p className="text-sm font-bold text-foreground group-hover:text-primary transition-colors">
+                                            {log.action.replace(/_/g, ' ')}
+                                        </p>
+                                        <p className="text-xs text-muted-foreground mt-0.5 font-mono opacity-80">
+                                            {log.user || 'System'}
+                                        </p>
+                                    </div>
+                                    <div className="md:col-span-7">
+                                        <p className="text-sm text-muted-foreground leading-snug">
                                             {log.description}
                                         </p>
                                     </div>
+                                    <div className="md:col-span-2 text-right md:text-right">
+                                        <span className="text-xs font-medium text-muted-foreground whitespace-nowrap bg-secondary/50 px-2 py-1 rounded">
+                                            {new Date(log.createdAt).toLocaleDateString()} {new Date(log.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                        </span>
+                                    </div>
                                 </div>
-                            )) : (
-                                <div className="text-center py-8 flex flex-col items-center gap-2 text-muted-foreground/50 border-2 border-dashed rounded-xl">
-                                    <Activity className="h-6 w-6" />
-                                    <span className="text-xs font-medium">Sin actividad reciente</span>
-                                </div>
-                            )}
-                        </div>
+                            </div>
+                        )) : (
+                            <div className="text-center py-12 flex flex-col items-center gap-3 text-muted-foreground/50 border-2 border-dashed rounded-xl bg-muted/5">
+                                <Activity className="h-10 w-10 opacity-20" />
+                                <span className="text-sm font-medium">Sin actividad reciente registrada en el sistema.</span>
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>

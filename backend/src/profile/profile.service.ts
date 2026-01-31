@@ -47,9 +47,12 @@ export class ProfileService implements OnModuleInit {
 
     // Log meaningful changes
     if (updated) {
-      let changes = [];
+      let changes: string[] = [];
       if (updateData.fullName) changes.push('Nombre');
       if (updateData.bio) changes.push('Biografía');
+      if (updateData.profession) changes.push('Profesión');
+      if (updateData.profileImage) changes.push('Avatar');
+      if (updateData.cv) changes.push('Curriculum');
       if (updateData.socialLinks) changes.push('Redes Sociales');
       if (updateData.skills) changes.push('Habilidades');
       if (updateData.password) changes.push('Contraseña');
