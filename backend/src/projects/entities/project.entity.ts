@@ -15,6 +15,9 @@ export class Project {
     imageUrl: string;
 
     @Prop({ type: [String], default: [] })
+    gallery: string[];
+
+    @Prop({ type: [String], default: [] })
     technologies: string[];
 
     @Prop({ type: [Object], default: [] })

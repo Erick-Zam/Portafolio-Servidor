@@ -7,13 +7,14 @@ import { Eye, Briefcase, Activity } from 'lucide-react';
 export default function PanelPage() {
     const [stats, setStats] = useState({ visits: 0, projects: 0, messages: 0 });
     const [serverStatus, setServerStatus] = useState({
-        cpu: 12,
-        memory: 45,
-        uptime: "14d 2h 15m",
-        status: "operational"
+        cpu: 0,
+        memory: 0,
+        uptime: "-",
+        status: "checking..."
     });
 
     const [activities, setActivities] = useState([]);
+    const [trafficHistory, setTrafficHistory] = useState([]);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -36,8 +37,27 @@ export default function PanelPage() {
                     messages: messagesRes.data.length || 0
                 });
 
-                if (statsRes.data.cpu) {
+                if (statsRes.data.cpu !== undefined) {
                     setServerStatus(statsRes.data);
+                }
+
+                if (statsRes.data.visitsHistory) {
+                    // Pad with last 7 days if needed or just use what we have.
+                    // For UI consistency let's ensure we always have 7 days.
+                    const history = statsRes.data.visitsHistory;
+                    const last7Days = [];
+                    for (let i = 6; i >= 0; i--) {
+                        const d = new Date();
+                        d.setDate(d.getDate() - i);
+                        const dateStr = d.toISOString().split('T')[0];
+                        const found = history.find(h => h.date === dateStr);
+                        last7Days.push({
+                            date: dateStr,
+                            label: d.toLocaleDateString('es-ES', { weekday: 'short' }), // e.g. "lun"
+                            visits: found ? found.visits : 0
+                        });
+                    }
+                    setTrafficHistory(last7Days);
                 }
 
                 if (Array.isArray(activitiesRes.data)) {
@@ -52,9 +72,7 @@ export default function PanelPage() {
         return () => clearInterval(interval);
     }, []);
 
-    // Mock data for the chart
-    const trafficData = [240, 150, 480, 210, 390, 520, 600];
-    const maxTraffic = Math.max(...trafficData);
+    const maxTraffic = Math.max(...trafficHistory.map(d => d.visits), 10); // Minimum scale of 10 if all 0
 
     return (
         <div className="space-y-8 pb-10">
@@ -75,7 +93,7 @@ export default function PanelPage() {
                         </div>
                         <div className="mt-4 flex items-baseline gap-2">
                             <div className="text-3xl font-bold">{stats.visits}</div>
-                            <span className="text-xs text-green-500 font-medium">+12% vs last month</span>
+                            <span className="text-xs text-green-500 font-medium">+1 Hoy</span>
                         </div>
                     </div>
                 </div>
@@ -149,17 +167,17 @@ export default function PanelPage() {
                         <h3 className="font-bold text-lg">Tráfico Web (Últimos 7 días)</h3>
                     </div>
                     <div className="h-64 flex items-end justify-between gap-2">
-                        {trafficData.map((value, i) => (
+                        {trafficHistory.map((day, i) => (
                             <div key={i} className="flex-1 flex flex-col items-center gap-2 group h-full justify-end">
                                 <div
                                     className="w-full bg-emerald-500 dark:bg-emerald-500/80 rounded-t-md relative group-hover:bg-emerald-400 transition-all duration-300 shadow-[0_0_15px_rgba(16,185,129,0.2)]"
-                                    style={{ height: `${(value / maxTraffic) * 100}%` }}
+                                    style={{ height: `${(day.visits / maxTraffic) * 100}%` }}
                                 >
                                     <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-popover text-popover-foreground text-xs py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity border font-bold pointer-events-none">
-                                        {value} visitas
+                                        {day.visits} visitas
                                     </div>
                                 </div>
-                                <span className="text-xs text-muted-foreground font-medium">Día {i + 1}</span>
+                                <span className="text-xs text-muted-foreground font-medium capitalize">{day.label}</span>
                             </div>
                         ))}
                     </div>

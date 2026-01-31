@@ -15,14 +15,19 @@ export default function ProjectsPanel() {
     const [editId, setEditId] = useState(null);
     const [loading, setLoading] = useState(false);
     const [previewImage, setPreviewImage] = useState(null);
+    const [availableTechnologies, setAvailableTechnologies] = useState([]);
+    const [selectedTechnologies, setSelectedTechnologies] = useState([]);
+    const [galleryFiles, setGalleryFiles] = useState([]);
+    const [galleryPreviews, setGalleryPreviews] = useState([]);
 
     const initialFormState = {
         title: "",
         description: "",
         category: "Web Development",
         year: new Date().getFullYear().toString(),
-        technologies: "",
+        technologies: [], // Changed to array
         image: null,
+        gallery: [],
         features: [],
         architecture: { frontend: "", backend: "", database: "" },
         hardware: { microcontroller: "", sensors: "", connectivity: "" }
@@ -35,7 +40,18 @@ export default function ProjectsPanel() {
 
     useEffect(() => {
         fetchProjects();
+        fetchTechnologies();
     }, []);
+
+    const fetchTechnologies = async () => {
+        try {
+            const URL = process.env.NEXT_PUBLIC_API_URL ? `${process.env.NEXT_PUBLIC_API_URL}/technologies` : "http://localhost:3001/technologies";
+            const res = await axios.get(URL);
+            setAvailableTechnologies(res.data);
+        } catch (error) {
+            console.error("Error fetching technologies", error);
+        }
+    };
 
     useEffect(() => {
         if (!searchTerm) {
@@ -89,7 +105,10 @@ export default function ProjectsPanel() {
         });
 
         setFeaturesList(project.features || []);
+        setSelectedTechnologies(project.technologies || []);
         setPreviewImage(project.imageUrl);
+        setGalleryPreviews(project.gallery || []);
+        setGalleryFiles([]);
 
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
@@ -113,7 +132,10 @@ export default function ProjectsPanel() {
         setEditId(null);
         setFormData(initialFormState);
         setFeaturesList([]);
+        setSelectedTechnologies([]);
         setPreviewImage(null);
+        setGalleryFiles([]);
+        setGalleryPreviews([]);
         setIsFormVisible(false);
     };
 
@@ -127,8 +149,7 @@ export default function ProjectsPanel() {
         data.append("category", formData.category);
         data.append("year", formData.year);
 
-        const techArray = formData.technologies.split(",").map(t => t.trim()).filter(t => t);
-        techArray.forEach(t => data.append("technologies[]", t));
+        selectedTechnologies.forEach(t => data.append("technologies[]", t));
 
         data.append("architecture[frontend]", formData.architecture.frontend);
         data.append("architecture[backend]", formData.architecture.backend);
@@ -144,6 +165,10 @@ export default function ProjectsPanel() {
         if (formData.image) {
             data.append("image", formData.image);
         }
+
+        galleryFiles.forEach(file => {
+            data.append("gallery", file);
+        });
 
         try {
             const token = Cookies.get('token');
@@ -293,16 +318,51 @@ export default function ProjectsPanel() {
                                     />
                                 </div>
 
-                                <div className="lg:col-span-4 space-y-2">
-                                    <label className="text-sm font-semibold">Tecnologías (Separadas por comas)</label>
-                                    <input
-                                        type="text"
-                                        className="w-full rounded-lg border bg-background px-4 py-2.5 focus:ring-2 focus:ring-primary/20 outline-none font-mono text-sm"
-                                        placeholder="React, Node.js, MongoDB, MQTT, Arduino..."
-                                        value={formData.technologies}
-                                        onChange={(e) => setFormData({ ...formData, technologies: e.target.value })}
-                                    />
-                                    <p className="text-xs text-muted-foreground">Estas se convertirán en etiquetas visuales.</p>
+                                <div className="lg:col-span-4 space-y-3">
+                                    <label className="text-sm font-semibold">Tecnologías del Proyecto (Selecciona de la lista)</label>
+                                    <div className="flex flex-wrap gap-2 p-4 border rounded-xl bg-background/50 min-h-[100px]">
+                                        {availableTechnologies.map((tech) => (
+                                            <button
+                                                key={tech._id}
+                                                type="button"
+                                                onClick={() => {
+                                                    if (selectedTechnologies.includes(tech.name)) {
+                                                        setSelectedTechnologies(selectedTechnologies.filter(t => t !== tech.name));
+                                                    } else {
+                                                        setSelectedTechnologies([...selectedTechnologies, tech.name]);
+                                                    }
+                                                }}
+                                                className={`flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-medium transition-all ${selectedTechnologies.includes(tech.name)
+                                                        ? "bg-primary text-primary-foreground border-primary shadow-md scale-105"
+                                                        : "bg-background text-muted-foreground border-border hover:border-primary/50"
+                                                    }`}
+                                            >
+                                                {tech.icon && tech.icon.startsWith('/uploads') ? (
+                                                    <img src={`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}${tech.icon}`} alt="" className="w-4 h-4 object-contain" />
+                                                ) : null}
+                                                {tech.name}
+                                            </button>
+                                        ))}
+                                        {availableTechnologies.length === 0 && (
+                                            <p className="text-xs text-muted-foreground italic w-full text-center py-4">
+                                                No hay tecnologías registradas. Ve a la sección de Tecnologías para agregar algunas.
+                                            </p>
+                                        )}
+                                    </div>
+                                    <div className="flex items-center justify-between">
+                                        <p className="text-xs text-muted-foreground">
+                                            Seleccionadas: <span className="font-bold text-primary">{selectedTechnologies.length}</span>
+                                        </p>
+                                        {selectedTechnologies.length > 0 && (
+                                            <button
+                                                type="button"
+                                                onClick={() => setSelectedTechnologies([])}
+                                                className="text-[10px] text-red-500 hover:underline font-bold uppercase tracking-wider"
+                                            >
+                                                Limpiar Selección
+                                            </button>
+                                        )}
+                                    </div>
                                 </div>
                             </div>
 
@@ -425,40 +485,85 @@ export default function ProjectsPanel() {
                                 </div>
                             </div>
 
-                            {/* Image Upload */}
-                            <div className="border-t pt-8">
-                                <h4 className="font-bold mb-4">Imagen del Proyecto</h4>
-                                <div className="flex items-start gap-8">
-                                    <div className="flex-1">
-                                        <label className="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed border-muted rounded-xl cursor-pointer hover:bg-muted/30 hover:border-primary/50 transition-all">
-                                            <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                                                <Upload className="w-8 h-8 mb-2 text-muted-foreground" />
-                                                <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Click para subir</span> o arrastrar y soltar</p>
-                                                <p className="text-xs text-muted-foreground">PNG, JPG or WEBP (MAX. 5MB)</p>
+                            {/* Image and Gallery Upload */}
+                            <div className="border-t pt-8 space-y-8">
+                                <div>
+                                    <h4 className="font-bold mb-4 flex items-center gap-2"><Upload className="w-4 h-4" /> Imagen Principal (Cover)</h4>
+                                    <div className="flex items-start gap-8">
+                                        <div className="flex-1">
+                                            <label className="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed border-muted rounded-xl cursor-pointer hover:bg-muted/30 hover:border-primary/50 transition-all">
+                                                <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                                                    <Upload className="w-8 h-8 mb-2 text-muted-foreground" />
+                                                    <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Click para subir</span> imagen principal</p>
+                                                </div>
+                                                <input
+                                                    type="file"
+                                                    className="hidden"
+                                                    accept="image/*"
+                                                    onChange={(e) => {
+                                                        const file = e.target.files[0];
+                                                        if (file) {
+                                                            setFormData({ ...formData, image: file });
+                                                            setPreviewImage(URL.createObjectURL(file));
+                                                        }
+                                                    }}
+                                                />
+                                            </label>
+                                        </div>
+                                        <div className="w-64 h-40 rounded-xl bg-black/90 border relative overflow-hidden flex items-center justify-center shrink-0 shadow-lg">
+                                            {previewImage ? (
+                                                <img src={previewImage} alt="Preview" className="w-full h-full object-cover" />
+                                            ) : (
+                                                <div className="text-muted-foreground text-xs flex flex-col items-center">
+                                                    <Eye className="w-6 h-6 mb-1 opacity-50" />
+                                                    Sin Cover
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <h4 className="font-bold mb-4 flex items-center gap-2"><Plus className="w-4 h-4" /> Galería de Imágenes (Opcional)</h4>
+                                    <div className="space-y-4">
+                                        <label className="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-muted rounded-xl cursor-pointer hover:bg-muted/30 hover:border-primary/50 transition-all">
+                                            <div className="flex flex-col items-center justify-center">
+                                                <Upload className="w-5 h-5 mb-1 text-muted-foreground" />
+                                                <p className="text-xs text-muted-foreground">Selecciona hasta 10 imágenes adicionales</p>
                                             </div>
                                             <input
                                                 type="file"
+                                                multiple
                                                 className="hidden"
                                                 accept="image/*"
                                                 onChange={(e) => {
-                                                    const file = e.target.files[0];
-                                                    if (file) {
-                                                        setFormData({ ...formData, image: file });
-                                                        setPreviewImage(URL.createObjectURL(file));
+                                                    const files = Array.from(e.target.files);
+                                                    if (files.length > 0) {
+                                                        const newPreviews = files.map(f => URL.createObjectURL(f));
+                                                        setGalleryFiles([...galleryFiles, ...files]);
+                                                        setGalleryPreviews([...galleryPreviews, ...newPreviews]);
                                                     }
                                                 }}
                                             />
                                         </label>
-                                    </div>
 
-                                    {/* Preview */}
-                                    <div className="w-64 h-40 rounded-xl bg-black/90 border relative overflow-hidden flex items-center justify-center shrink-0 shadow-lg">
-                                        {previewImage ? (
-                                            <img src={previewImage} alt="Preview" className="w-full h-full object-cover" />
-                                        ) : (
-                                            <div className="text-muted-foreground text-xs flex flex-col items-center">
-                                                <Eye className="w-6 h-6 mb-1 opacity-50" />
-                                                Sin Imagen
+                                        {galleryPreviews.length > 0 && (
+                                            <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
+                                                {galleryPreviews.map((src, idx) => (
+                                                    <div key={idx} className="aspect-square rounded-lg border bg-background relative group overflow-hidden shadow-sm">
+                                                        <img src={src} alt="" className="w-full h-full object-cover" />
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                                setGalleryPreviews(galleryPreviews.filter((_, i) => i !== idx));
+                                                                setGalleryFiles(galleryFiles.filter((_, i) => i !== idx));
+                                                            }}
+                                                            className="absolute top-1 right-1 bg-red-500 text-white p-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity"
+                                                        >
+                                                            <Trash2 className="w-3 h-3" />
+                                                        </button>
+                                                    </div>
+                                                ))}
                                             </div>
                                         )}
                                     </div>

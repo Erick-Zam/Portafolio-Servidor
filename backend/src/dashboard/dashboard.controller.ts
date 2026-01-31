@@ -5,17 +5,17 @@ import { promisify } from 'util';
 import axios from 'axios';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { ActivityLogsService } from '../activity-logs/activity-logs.service';
+import { DashboardService } from './dashboard.service';
 
 const execAsync = promisify(exec);
-
-// Global state for historical charts (resets on server restart)
-const statsHistory: any[] = [];
-const MAX_HISTORY = 20;
 
 @Controller('dashboard')
 @UseGuards(JwtAuthGuard)
 export class DashboardController {
-    constructor(private activityLogsService: ActivityLogsService) { }
+    constructor(
+        private activityLogsService: ActivityLogsService,
+        private dashboardService: DashboardService
+    ) { }
 
     @Get('stats')
     async getStats() {
@@ -87,9 +87,7 @@ export class DashboardController {
             time: new Date().toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' })
         };
 
-        // Add to history
-        statsHistory.push(currentStat);
-        if (statsHistory.length > MAX_HISTORY) statsHistory.shift();
+        const visitsHistory = await this.dashboardService.getLast7Days();
 
         return {
             ...currentStat,
@@ -97,7 +95,7 @@ export class DashboardController {
             status: 'operational',
             storage: `${storageRaw.used} / ${storageRaw.total}`,
             storagePercent: storageRaw.percent,
-            history: statsHistory,
+            visitsHistory,
             os: {
                 platform: platform === 'win32' ? 'Windows' : 'Linux',
                 distro: platform === 'linux' ? 'Ubuntu/Debian' : 'Windows Server', // Simple approximation

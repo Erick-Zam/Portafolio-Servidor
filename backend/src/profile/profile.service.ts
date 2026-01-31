@@ -5,12 +5,14 @@ import { Model } from 'mongoose';
 import { Profile, ProfileDocument } from './entities/profile.entity';
 import * as bcrypt from 'bcrypt';
 import { ActivityLogsService } from '../activity-logs/activity-logs.service';
+import { DashboardService } from '../dashboard/dashboard.service';
 
 @Injectable()
 export class ProfileService implements OnModuleInit {
   constructor(
     @InjectModel(Profile.name) private profileModel: Model<ProfileDocument>,
-    private activityLogsService: ActivityLogsService
+    private activityLogsService: ActivityLogsService,
+    private dashboardService: DashboardService
   ) { }
 
   async onModuleInit() {
@@ -67,6 +69,7 @@ export class ProfileService implements OnModuleInit {
     const profile = await this.getPublicProfile();
     if (profile) {
       profile.visits = (profile.visits || 0) + 1;
+      await this.dashboardService.incrementDailyVisit();
       return profile.save();
     }
   }
