@@ -25,13 +25,15 @@ import {
     Settings
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import dynamic from 'next/dynamic';
+const Chart = dynamic(() => import('react-apexcharts'), { ssr: false });
+
 import Swal from 'sweetalert2';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 
 // Isolated Chart Component ensuring mounting safety
-const ServerStatsChart = ({ data, dataKey, color, gradientId }) => {
+const ServerStatsChart = ({ data, color, name }) => {
     const [isMounted, setIsMounted] = useState(false);
 
     useEffect(() => {
@@ -40,41 +42,86 @@ const ServerStatsChart = ({ data, dataKey, color, gradientId }) => {
 
     if (!isMounted) return <div className="h-full w-full bg-muted/10 animate-pulse rounded-lg" />;
 
+    const options = {
+        chart: {
+            type: 'area',
+            sparkline: { enabled: true },
+            animations: {
+                enabled: true,
+                easing: 'smooth',
+                speed: 800,
+                dynamicAnimation: {
+                    enabled: true,
+                    speed: 350
+                }
+            },
+            toolbar: { show: false },
+        },
+        stroke: {
+            curve: 'smooth',
+            width: 3,
+            colors: [color]
+        },
+        fill: {
+            type: 'gradient',
+            gradient: {
+                shadeIntensity: 1,
+                opacityFrom: 0.45,
+                opacityTo: 0.05,
+                stops: [0, 90, 100],
+                colorStops: [
+                    { offset: 0, color: color, opacity: 0.4 },
+                    { offset: 100, color: color, opacity: 0 }
+                ]
+            }
+        },
+        tooltip: {
+            theme: 'dark',
+            x: { show: false },
+            y: {
+                formatter: (val) => `${val}%`,
+                title: { formatter: () => `${name}: ` }
+            },
+            marker: { show: false }
+        },
+        colors: [color],
+        grid: {
+            padding: { top: 5, bottom: 5, left: 5, right: 5 }
+        },
+        yaxis: {
+            min: 0,
+            max: 100
+        },
+        markers: {
+            size: 0,
+            hover: { size: 5 }
+        }
+    };
+
+    const series = [{
+        name: name,
+        data: data.length > 0 ? data : [0, 0, 0] // Fallback for empty data
+    }];
+
     return (
-        <div style={{ width: '100%', height: '100%', minHeight: 1 }}>
-            <ResponsiveContainer width="100%" height="100%" debounce={50}>
-                <AreaChart data={data}>
-                    <defs>
-                        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor={color} stopOpacity={0.3} />
-                            <stop offset="95%" stopColor={color} stopOpacity={0} />
-                        </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#88888805" />
-                    <XAxis dataKey="time" hide />
-                    <YAxis hide domain={[0, 100]} />
-                    <Tooltip
-                        contentStyle={{ background: '#09090b', border: '1px solid #27272a', borderRadius: '12px', fontSize: '11px' }}
-                        itemStyle={{ color: color }}
-                    />
-                    <Area
-                        type="monotone"
-                        dataKey={dataKey}
-                        stroke={color}
-                        strokeWidth={2}
-                        fillOpacity={1}
-                        fill={`url(#${gradientId})`}
-                        animationDuration={1500}
-                    />
-                </AreaChart>
-            </ResponsiveContainer>
+        <div className="h-full w-full min-h-[80px]">
+            <Chart
+                options={options}
+                series={series}
+                type="area"
+                height="100%"
+                width="100%"
+            />
         </div>
     );
 };
 
+
 export default function ServerPage() {
     const [stats, setStats] = useState(null);
+    const [history, setHistory] = useState({ cpu: [], memory: [], disk: [] });
     const [containers, setContainers] = useState([]);
+
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
 
@@ -170,14 +217,33 @@ export default function ServerPage() {
                 axios.get(`${baseUrl}/dashboard/stats`, config).catch(() => ({ data: {} })),
                 axios.get(`${baseUrl}/dashboard/containers`, config).catch(() => ({ data: [] }))
             ]);
-            setStats(statsRes.data);
+
+            const newData = statsRes.data;
+            setStats(newData);
             setContainers(containersRes.data);
+
+            // Synchronize history from backend or accumulate locally if necessary
+            if (newData.history && newData.history.length > 0) {
+                setHistory({
+                    cpu: newData.history.map(h => h.cpu),
+                    memory: newData.history.map(h => h.memory),
+                    disk: newData.history.map(h => h.disk)
+                });
+            } else if (newData.cpu !== undefined) {
+                setHistory(prev => ({
+                    cpu: [...prev.cpu, newData.cpu].slice(-20),
+                    memory: [...prev.memory, newData.memory].slice(-20),
+                    disk: [...prev.disk, (newData.storagePercent || newData.disk || 0)].slice(-20),
+                }));
+            }
         } catch (e) {
+
             console.error("Error fetching server data:", e);
         } finally {
             setLoading(false);
             setRefreshing(false);
         }
+
     };
 
     const handleContainerAction = async (id, action, containerName) => {
@@ -324,11 +390,11 @@ export default function ServerPage() {
                     </div>
                     <div className="h-[100px] w-full mt-4">
                         <ServerStatsChart
-                            data={stats?.history || []}
-                            dataKey="cpu"
+                            data={history.cpu}
                             color="#3b82f6"
-                            gradientId="colorCpu"
+                            name="CPU Usage"
                         />
+
                     </div>
                 </div>
 
@@ -345,11 +411,11 @@ export default function ServerPage() {
                     </div>
                     <div className="h-[100px] w-full mt-4">
                         <ServerStatsChart
-                            data={stats?.history || []}
-                            dataKey="memory"
+                            data={history.memory}
                             color="#a855f7"
-                            gradientId="colorMem"
+                            name="RAM Usage"
                         />
+
                     </div>
                 </div>
 
@@ -366,11 +432,11 @@ export default function ServerPage() {
                     </div>
                     <div className="h-[100px] w-full mt-4">
                         <ServerStatsChart
-                            data={stats?.history || []}
-                            dataKey="disk"
+                            data={history.disk}
                             color="#f97316"
-                            gradientId="colorDisk"
+                            name="Disk Usage"
                         />
+
                     </div>
                 </div>
             </div>

@@ -17,6 +17,8 @@ export class DashboardController {
         private dashboardService: DashboardService
     ) { }
 
+    private statsHistoryBuffer: any[] = [];
+
     @Get('stats')
     async getStats() {
         const platform = os.platform();
@@ -87,10 +89,15 @@ export class DashboardController {
             time: new Date().toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' })
         };
 
+        // Maintain small in-memory history (last 50 points)
+        this.statsHistoryBuffer.push({ ...currentStat });
+        if (this.statsHistoryBuffer.length > 50) this.statsHistoryBuffer.shift();
+
         const visitsHistory = await this.dashboardService.getLast7Days();
 
         return {
             ...currentStat,
+            history: this.statsHistoryBuffer,
             uptime: this.getUptime(),
             status: 'operational',
             storage: `${storageRaw.used} / ${storageRaw.total}`,
@@ -107,6 +114,7 @@ export class DashboardController {
             }
         };
     }
+
 
     private getUptime() {
         const uptime = os.uptime();
