@@ -1,8 +1,9 @@
-import { Controller, Get, Post, Body, Put, Param, Delete, UseInterceptors, UploadedFile } from '@nestjs/common';
+import { Controller, Get, Post, Body, Put, Param, Delete, UseInterceptors, UploadedFile, UseGuards } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { TechnologiesService } from './technologies.service';
 import { diskStorage } from 'multer';
 import { extname } from 'path';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 const storage = diskStorage({
     destination: './uploads/technologies',
@@ -22,6 +23,7 @@ export class TechnologiesController {
     }
 
     @Post()
+    @UseGuards(JwtAuthGuard)
     @UseInterceptors(FileInterceptor('image', { storage }))
     create(@Body() createTechDto: any, @UploadedFile() file: Express.Multer.File) {
         if (file) {
@@ -31,6 +33,7 @@ export class TechnologiesController {
     }
 
     @Put(':id')
+    @UseGuards(JwtAuthGuard)
     @UseInterceptors(FileInterceptor('image', { storage }))
     update(@Param('id') id: string, @Body() updateTechDto: any, @UploadedFile() file: Express.Multer.File) {
         if (file) {
@@ -40,6 +43,7 @@ export class TechnologiesController {
     }
 
     @Delete(':id')
+    @UseGuards(JwtAuthGuard)
     remove(@Param('id') id: string) {
         return this.technologiesService.delete(id);
     }

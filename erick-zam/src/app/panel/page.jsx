@@ -89,17 +89,36 @@ export default function PanelPage() {
                         </div>
                     </div>
                 </div>
-                <div className="rounded-xl border bg-card text-card-foreground shadow p-6 flex flex-col justify-between hover:shadow-md transition-shadow">
+                <div className="rounded-xl border bg-card text-card-foreground shadow p-6 flex flex-col justify-between hover:shadow-md transition-shadow group">
                     <div>
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between mb-4">
                             <h3 className="text-sm font-medium text-muted-foreground">Estado del Servidor</h3>
                             <div className="p-2 bg-green-100 dark:bg-green-900/20 rounded-lg">
                                 <div className="h-4 w-4 rounded-full bg-green-500 animate-pulse border-2 border-white dark:border-background" />
                             </div>
                         </div>
-                        <div className="mt-4">
-                            <div className="text-xl font-bold capitalize text-green-600 dark:text-green-400">{serverStatus.status}</div>
-                            <p className="text-xs text-muted-foreground">Uptime: {serverStatus.uptime}</p>
+                        <div>
+                            <div className="text-xl font-bold capitalize text-green-600 dark:text-green-400 flex items-center gap-2">
+                                {serverStatus.status || 'Checking...'}
+                            </div>
+                            <p className="text-xs text-muted-foreground font-mono mt-1">Uptime: {serverStatus.uptime}</p>
+
+                            {serverStatus.os && (
+                                <div className="mt-4 pt-4 border-t space-y-1.5">
+                                    <div className="flex justify-between text-xs">
+                                        <span className="text-muted-foreground">Host:</span>
+                                        <span className="font-mono">{serverStatus.os.hostname}</span>
+                                    </div>
+                                    <div className="flex justify-between text-xs">
+                                        <span className="text-muted-foreground">System:</span>
+                                        <span>{serverStatus.os.platform} ({serverStatus.os.arch})</span>
+                                    </div>
+                                    <div className="flex justify-between text-xs">
+                                        <span className="text-muted-foreground">Specs:</span>
+                                        <span>{serverStatus.os.cpus} Cores / {serverStatus.os.totalMemGb} GB RAM</span>
+                                    </div>
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>

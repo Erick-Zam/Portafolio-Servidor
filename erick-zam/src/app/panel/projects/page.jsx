@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
 import { Plus, Trash2, Edit2, X, Upload, Save, Eye, Layers } from "lucide-react";
+import Swal from 'sweetalert2';
 
 export default function ProjectsPanel() {
     const [projects, setProjects] = useState([]);
@@ -146,30 +147,45 @@ export default function ProjectsPanel() {
                 await axios.patch(`${API_URL}/${editId}`, data, {
                     headers: { "Content-Type": "multipart/form-data" },
                 });
-                alert("Proyecto actualizado!");
+                Swal.fire({ title: 'Actualizado', text: 'Proyecto actualizado correctamente', icon: 'success', timer: 1500, showConfirmButton: false, background: '#09090b', color: '#fff' });
             } else {
                 await axios.post(API_URL, data, {
                     headers: { "Content-Type": "multipart/form-data" },
                 });
-                alert("Proyecto creado!");
+                Swal.fire({ title: 'Creado', text: 'Proyecto creado correctamente', icon: 'success', timer: 1500, showConfirmButton: false, background: '#09090b', color: '#fff' });
             }
             handleCancel();
             fetchProjects();
         } catch (error) {
             console.error("Error saving project", error);
-            alert("Error al guardar. Verifica la consola.");
+            Swal.fire({ title: 'Error', text: 'No se pudo guardar el proyecto', icon: 'error', background: '#09090b', color: '#fff' });
         } finally {
             setLoading(false);
         }
     };
 
     const handleDelete = async (id) => {
-        if (!confirm("¿Seguro que deseas eliminar este proyecto?")) return;
+        const result = await Swal.fire({
+            title: '¿Estás seguro?',
+            text: "No podrás revertir esto",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Sí, eliminar',
+            background: '#09090b',
+            color: '#fff'
+        });
+
+        if (!result.isConfirmed) return;
+
         try {
             await axios.delete(`${API_URL}/${id}`);
+            Swal.fire({ title: 'Eliminado', icon: 'success', timer: 1500, showConfirmButton: false, background: '#09090b', color: '#fff' });
             fetchProjects();
         } catch (error) {
             console.error(error);
+            Swal.fire({ title: 'Error', text: 'No se pudo eliminar el proyecto', icon: 'error', background: '#09090b', color: '#fff' });
         }
     }
 

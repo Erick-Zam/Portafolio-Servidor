@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Plus, Trash2, Edit, Save, X, Cpu } from 'lucide-react';
 import { getTechIcon } from '@/components/TechIcons';
+import Swal from 'sweetalert2';
 
 export default function TechnologiesPage() {
     const [technologies, setTechnologies] = useState([]);
@@ -29,12 +30,27 @@ export default function TechnologiesPage() {
     };
 
     const handleDelete = async (id) => {
-        if (!confirm('Are you sure?')) return;
+        const result = await Swal.fire({
+            title: '¿Estás seguro?',
+            text: "No podrás revertir esto",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Sí, eliminar',
+            background: '#09090b',
+            color: '#fff'
+        });
+
+        if (!result.isConfirmed) return;
+
         try {
             await axios.delete(`${API_URL}/technologies/${id}`);
             setTechnologies(technologies.filter(t => t._id !== id));
+            Swal.fire({ title: 'Eliminado', icon: 'success', timer: 1500, showConfirmButton: false, background: '#09090b', color: '#fff' });
         } catch (error) {
             console.error("Error deleting", error);
+            Swal.fire({ title: 'Error', text: 'No se pudo eliminar la tecnología', icon: 'error', background: '#09090b', color: '#fff' });
         }
     };
 

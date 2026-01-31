@@ -1,8 +1,9 @@
-import { Controller, Get, Param } from '@nestjs/common';
+import { Controller, Get, Param, UseGuards } from '@nestjs/common';
 import * as os from 'os';
 import { exec } from 'child_process';
 import { promisify } from 'util';
 import axios from 'axios';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 const execAsync = promisify(exec);
 
@@ -11,6 +12,7 @@ const statsHistory: any[] = [];
 const MAX_HISTORY = 20;
 
 @Controller('dashboard')
+@UseGuards(JwtAuthGuard)
 export class DashboardController {
 
     @Get('stats')
@@ -93,7 +95,16 @@ export class DashboardController {
             status: 'operational',
             storage: `${storageRaw.used} / ${storageRaw.total}`,
             storagePercent: storageRaw.percent,
-            history: statsHistory
+            history: statsHistory,
+            os: {
+                platform: platform === 'win32' ? 'Windows' : 'Linux',
+                distro: platform === 'linux' ? 'Ubuntu/Debian' : 'Windows Server', // Simple approximation
+                release: os.release(),
+                hostname: os.hostname(),
+                arch: os.arch(),
+                cpus: os.cpus().length,
+                totalMemGb: (totalMem / 1024 / 1024 / 1024).toFixed(1)
+            }
         };
     }
 

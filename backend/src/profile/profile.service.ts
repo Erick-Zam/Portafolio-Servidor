@@ -4,11 +4,13 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Profile, ProfileDocument } from './entities/profile.entity';
 import * as bcrypt from 'bcrypt';
+import { ActivityLogsService } from '../activity-logs/activity-logs.service';
 
 @Injectable()
 export class ProfileService implements OnModuleInit {
   constructor(
     @InjectModel(Profile.name) private profileModel: Model<ProfileDocument>,
+    private activityLogsService: ActivityLogsService
   ) { }
 
   async onModuleInit() {
@@ -41,7 +43,21 @@ export class ProfileService implements OnModuleInit {
     if (updateData.password) {
       updateData.password = await bcrypt.hash(updateData.password, 10);
     }
-    return this.profileModel.findByIdAndUpdate(id, updateData, { new: true });
+    const updated = await this.profileModel.findByIdAndUpdate(id, updateData, { new: true });
+
+    // Log meaningful changes
+    if (updated) {
+      let changes = [];
+      if (updateData.fullName) changes.push('Nombre');
+      if (updateData.bio) changes.push('Biografía');
+      if (updateData.socialLinks) changes.push('Redes Sociales');
+      if (updateData.skills) changes.push('Habilidades');
+      if (updateData.password) changes.push('Contraseña');
+
+      const desc = changes.length > 0 ? `Perfil actualizado: ${changes.join(', ')}` : 'Perfil actualizado';
+      await this.activityLogsService.log('PROFILE_UPDATE', desc, 'Admin');
+    }
+    return updated;
   }
 
   async incrementVisits() {
