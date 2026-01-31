@@ -2,6 +2,7 @@
 "use client"
 import { useState, useEffect } from 'react';
 import axios from 'axios';
+import Swal from 'sweetalert2';
 
 export default function ProfilePanel() {
     const [profile, setProfile] = useState({ fullName: '', bio: '', profession: '', profileImageUrl: '', cvUrl: '', socialLinks: {} });
@@ -53,13 +54,27 @@ export default function ProfilePanel() {
             await axios.patch(API_URL, formData, {
                 headers: { "Content-Type": "multipart/form-data" },
             });
-            alert('Perfil actualizado con éxito');
+            Swal.fire({
+                title: 'Actualizado',
+                text: 'Perfil actualizado con éxito',
+                icon: 'success',
+                timer: 2000,
+                showConfirmButton: false,
+                background: '#09090b',
+                color: '#fff'
+            });
             fetchProfile();
             setPreviews({ profileImage: null });
             setFiles({ profileImage: null, cv: null });
         } catch (error) {
             console.error(error);
-            alert('Error al actualizar el perfil. Revisa la consola.');
+            Swal.fire({
+                title: 'Error',
+                text: 'Error al actualizar el perfil. Revisa la consola.',
+                icon: 'error',
+                background: '#09090b',
+                color: '#fff'
+            });
         } finally {
             setLoading(false);
         }
