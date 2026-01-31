@@ -49,8 +49,8 @@ ssh -tt $USER@$SERVER_IP << 'EOF'
         npm install
         npm run build
         
-        echo "� Reiniciando proceso PM2 del Backend..."
-        pm2 restart backend-test || pm2 start dist/main.js --name backend-test
+        echo "🔄 Reiniciando proceso PM2 del Backend..."
+        pm2 restart backend-test --update-env || pm2 start dist/main.js --name backend-test
         
         cd ..
     fi
@@ -64,8 +64,8 @@ ssh -tt $USER@$SERVER_IP << 'EOF'
         npm install
         npm run build
         
-        echo "� Reiniciando proceso PM2 del Frontend..."
-        pm2 restart frontend-test || pm2 start npm --name frontend-test -- start
+        echo "🔄 Reiniciando proceso PM2 del Frontend..."
+        pm2 restart frontend-test --update-env || pm2 start npm --name frontend-test -- start
         
         cd ..
     fi
