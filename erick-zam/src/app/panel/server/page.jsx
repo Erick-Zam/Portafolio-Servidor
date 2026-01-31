@@ -121,6 +121,7 @@ export default function ServerPage() {
     const [stats, setStats] = useState(null);
     const [history, setHistory] = useState({ cpu: [], memory: [], disk: [] });
     const [containers, setContainers] = useState([]);
+    const [pm2Processes, setPm2Processes] = useState([]);
 
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
@@ -213,14 +214,16 @@ export default function ServerPage() {
         const config = { headers: { Authorization: `Bearer ${token}` } };
 
         try {
-            const [statsRes, containersRes] = await Promise.all([
+            const [statsRes, containersRes, pm2Res] = await Promise.all([
                 axios.get(`${baseUrl}/dashboard/stats`, config).catch(() => ({ data: {} })),
-                axios.get(`${baseUrl}/dashboard/containers`, config).catch(() => ({ data: [] }))
+                axios.get(`${baseUrl}/dashboard/containers`, config).catch(() => ({ data: [] })),
+                axios.get(`${baseUrl}/dashboard/pm2`, config).catch(() => ({ data: [] }))
             ]);
 
             const newData = statsRes.data;
             setStats(newData);
             setContainers(containersRes.data);
+            setPm2Processes(pm2Res.data);
 
             // Synchronize history from backend or accumulate locally if necessary
             if (newData.history && newData.history.length > 0) {
@@ -311,15 +314,63 @@ export default function ServerPage() {
         }
     };
 
-    const fetchLogs = async (id) => {
+    const handlePm2Action = async (id, action, name) => {
+        // Validation for protected processes
+        const isProtected = protectedContainers.some(p => name.toLowerCase().includes(p.toLowerCase()));
+
+        if (isProtected && (action === 'stop' || action === 'delete')) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Acción Bloqueada',
+                html: `El proceso <b>${name}</b> está protegido via <i class="fas fa-lock"></i>.<br/>Desbloquéalo primero usando el botón de candado.`,
+                background: '#09090b',
+                color: '#fff',
+                confirmButtonColor: '#3b82f6'
+            });
+            return;
+        }
+
+        const result = await Swal.fire({
+            title: `¿${action === 'delete' ? 'Eliminar' : action === 'stop' ? 'Detener' : action === 'start' ? 'Iniciar' : 'Reiniciar'} proceso PM2?`,
+            text: `Vas a realizar la acción "${action}" sobre ${name}.`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#3b82f6',
+            cancelButtonColor: '#71717a',
+            confirmButtonText: 'Sí, continuar',
+            cancelButtonText: 'Cancelar',
+            background: '#09090b',
+            color: '#fff'
+        });
+
+        if (!result.isConfirmed) return;
+
         setActionLoading(id);
         const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
         const token = Cookies.get('token');
         const config = { headers: { Authorization: `Bearer ${token}` } };
 
         try {
-            const res = await axios.get(`${baseUrl}/dashboard/containers/${id}/logs`, config);
-            setSelectedLogs({ id, content: res.data.logs || "No logs available." });
+            await axios.get(`${baseUrl}/dashboard/pm2/${id}/${action}`, config);
+            Swal.fire({ icon: 'success', title: 'Éxito', text: `Acción completada.`, timer: 1500, showConfirmButton: false, background: '#09090b', color: '#fff' });
+            await fetchData();
+        } catch (error) {
+            Swal.fire({ icon: 'error', title: 'Error', text: error.message, background: '#09090b', color: '#fff' });
+        } finally {
+            setActionLoading(null);
+        }
+    };
+
+    const fetchLogs = async (id, type = 'container') => {
+        setActionLoading(id);
+        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+        const token = Cookies.get('token');
+        const config = { headers: { Authorization: `Bearer ${token}` } };
+
+        try {
+            const endpoint = type === 'pm2' ? `/dashboard/pm2/${id}/logs` : `/dashboard/containers/${id}/logs`;
+            const res = await axios.get(`${baseUrl}${endpoint}`, config);
+            setSelectedLogs({ id, content: res.data.logs || "No logs available.", type });
             setShowLogsModal(true);
         } catch (error) {
             console.error("Error fetching logs:", error);
@@ -606,6 +657,151 @@ export default function ServerPage() {
                 </div>
             </div>
 
+            {/* PM2 Processes List */}
+            <div className="space-y-4 mb-8">
+                <div className="flex items-center justify-between">
+                    <h3 className="text-xl font-bold flex items-center gap-2">
+                        <Terminal className="h-5 w-5 text-primary" />
+                        Procesos PM2
+                    </h3>
+                    <span className="text-xs font-medium px-2 py-1 bg-muted rounded-md border">
+                        {pm2Processes.length} activos
+                    </span>
+                </div>
+
+                <div className="rounded-2xl border bg-card overflow-hidden shadow-sm">
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left">
+                            <thead className="bg-muted/50 border-b text-xs uppercase tracking-wider font-semibold text-muted-foreground">
+                                <tr>
+                                    <th className="px-6 py-4">Nombre</th>
+                                    <th className="px-6 py-4">Estado</th>
+                                    <th className="px-6 py-4">Mem / CPU</th>
+                                    <th className="px-6 py-4">Uptime</th>
+                                    <th className="px-6 py-4">Acciones</th>
+                                    <th className="px-6 py-4 text-right">ID</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y">
+                                {pm2Processes.length > 0 ? pm2Processes.map((proc, i) => {
+                                    const isProtected = protectedContainers.some(p => proc.name.includes(p));
+
+                                    return (
+                                        <tr key={i} className="hover:bg-muted/30 transition-colors group">
+                                            <td className="px-6 py-4">
+                                                <div className="flex items-center gap-3">
+                                                    <div className={cn(
+                                                        "w-2 h-2 rounded-full",
+                                                        proc.status === 'online' ? "bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]" : "bg-red-500"
+                                                    )} />
+                                                    <span className="font-bold text-sm tracking-tight">{proc.name}</span>
+                                                    {isProtected && <Lock className="h-3 w-3 text-red-500/50" />}
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-4">
+                                                <span className={cn(
+                                                    "px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border",
+                                                    proc.status === 'online' ? "bg-green-500/10 text-green-600 border-green-500/20" : "bg-red-500/10 text-red-600 border-red-500/20"
+                                                )}>
+                                                    {proc.status}
+                                                </span>
+                                            </td>
+                                            <td className="px-6 py-4 text-sm text-muted-foreground whitespace-nowrap">
+                                                <div className="flex flex-col text-xs">
+                                                    <span>Mem: {(proc.memory / 1024 / 1024).toFixed(1)} MB</span>
+                                                    <span>CPU: {proc.cpu}%</span>
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-4 text-sm text-muted-foreground whitespace-nowrap">
+                                                {(proc.uptime > 0 ? (Date.now() - proc.uptime) / 1000 / 60 / 60 : 0).toFixed(1)}h
+                                            </td>
+                                            <td className="px-6 py-4">
+                                                <div className="flex items-center gap-2">
+                                                    {/* PROTECTION TOGGLE */}
+                                                    <button
+                                                        onClick={() => handleToggleProtection(proc.name)}
+                                                        className={cn(
+                                                            "p-1.5 rounded-lg transition-all mr-2",
+                                                            isProtected
+                                                                ? "bg-red-500/10 text-red-500 hover:bg-red-500/20 border border-red-500/20"
+                                                                : "bg-muted text-muted-foreground hover:bg-primary/10 hover:text-primary hover:border-primary/20 border border-transparent"
+                                                        )}
+                                                        title={isProtected ? "Click para DESBLOQUEAR (Requiere contraseña)" : "Click para BLOQUEAR (Requiere contraseña)"}
+                                                    >
+                                                        {isProtected ? <Lock className="h-4 w-4" /> : <Unlock className="h-4 w-4" />}
+                                                    </button>
+
+                                                    {proc.status !== 'online' ? (
+                                                        <button
+                                                            onClick={() => handlePm2Action(proc.id, 'start', proc.name)}
+                                                            disabled={actionLoading === proc.id}
+                                                            className="p-1.5 rounded-lg bg-green-500/10 text-green-600 hover:bg-green-500/20 transition-colors"
+                                                            title="Iniciar"
+                                                        >
+                                                            <Play className="h-4 w-4" />
+                                                        </button>
+                                                    ) : (
+                                                        <button
+                                                            onClick={() => handlePm2Action(proc.id, 'stop', proc.name)}
+                                                            disabled={actionLoading === proc.id}
+                                                            className={cn("p-1.5 rounded-lg transition-colors",
+                                                                isProtected
+                                                                    ? "bg-gray-500/10 text-gray-500 cursor-not-allowed opacity-50"
+                                                                    : "bg-yellow-500/10 text-yellow-600 hover:bg-yellow-500/20"
+                                                            )}
+                                                            title="Detener"
+                                                        >
+                                                            <Square className="h-4 w-4 fill-current" />
+                                                        </button>
+                                                    )}
+                                                    <button
+                                                        onClick={() => handlePm2Action(proc.id, 'restart', proc.name)}
+                                                        disabled={actionLoading === proc.id}
+                                                        className="p-1.5 rounded-lg bg-blue-500/10 text-blue-600 hover:bg-blue-500/20 transition-colors"
+                                                        title="Reiniciar"
+                                                    >
+                                                        <RefreshCcw className={cn("h-4 w-4", actionLoading === proc.id && "animate-spin")} />
+                                                    </button>
+                                                    <button
+                                                        onClick={() => fetchLogs(proc.id, 'pm2')}
+                                                        disabled={actionLoading === proc.id}
+                                                        className="p-1.5 rounded-lg bg-slate-500/10 text-slate-600 hover:bg-slate-500/20 transition-colors"
+                                                        title="Ver Logs"
+                                                    >
+                                                        <FileText className="h-4 w-4" />
+                                                    </button>
+                                                    <button
+                                                        onClick={() => handlePm2Action(proc.id, 'delete', proc.name)}
+                                                        disabled={actionLoading === proc.id}
+                                                        className={cn("p-1.5 rounded-lg transition-colors",
+                                                            isProtected
+                                                                ? "bg-gray-500/10 text-gray-500 cursor-not-allowed opacity-50"
+                                                                : "bg-red-500/10 text-red-600 hover:bg-red-500/20"
+                                                        )}
+                                                        title="Eliminar"
+                                                    >
+                                                        <Trash2 className="h-4 w-4" />
+                                                    </button>
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-4 text-right text-xs font-mono text-muted-foreground">
+                                                {proc.id}
+                                            </td>
+                                        </tr>
+                                    )
+                                }) : (
+                                    <tr>
+                                        <td colSpan="6" className="px-6 py-10 text-center text-muted-foreground italic">
+                                            No se encontraron procesos PM2.
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
             {/* Bottom Grid: Alerts & Quick Access */}
             <div className="grid md:grid-cols-2 gap-8">
                 {/* Alerts Section */}
@@ -704,10 +900,37 @@ export default function ServerPage() {
                                     <X className="h-5 w-5" />
                                 </button>
                             </div>
-                            <div className="p-0 overflow-auto flex-1 bg-black/95 text-green-400 font-mono text-xs">
-                                <pre className="p-4 whitespace-pre-wrap break-all">
-                                    {selectedLogs?.content}
-                                </pre>
+                            <div className="p-0 overflow-auto flex-1 bg-black/95 font-mono text-xs">
+                                {selectedLogs?.type === 'pm2' ? (
+                                    <div className="flex flex-col gap-0">
+                                        {(() => {
+                                            const parts = selectedLogs.content.split('--- ERROR LOGS ---');
+                                            const outLog = parts[0]?.replace('--- OUT LOGS ---', '').trim();
+                                            const errLog = parts[1]?.trim();
+
+                                            return (
+                                                <>
+                                                    <div className="p-4 border-b border-white/10">
+                                                        <h4 className="text-green-500 font-bold mb-2 uppercase tracking-wider text-[10px] sticky top-0 bg-black/50 backdrop-blur-sm py-1">Standard Output</h4>
+                                                        <pre className="whitespace-pre-wrap break-all text-green-300">
+                                                            {outLog || <span className="text-gray-600 italic">No output logs.</span>}
+                                                        </pre>
+                                                    </div>
+                                                    <div className="p-4 bg-red-950/20">
+                                                        <h4 className="text-red-500 font-bold mb-2 uppercase tracking-wider text-[10px] sticky top-0 bg-black/50 backdrop-blur-sm py-1">Error Output</h4>
+                                                        <pre className="whitespace-pre-wrap break-all text-red-300">
+                                                            {errLog || <span className="text-gray-600 italic">No error logs.</span>}
+                                                        </pre>
+                                                    </div>
+                                                </>
+                                            );
+                                        })()}
+                                    </div>
+                                ) : (
+                                    <pre className="p-4 whitespace-pre-wrap break-all text-green-400">
+                                        {selectedLogs?.content}
+                                    </pre>
+                                )}
                             </div>
                             <div className="p-4 border-t bg-muted/20 flex justify-end">
                                 <button onClick={() => setShowLogsModal(false)} className="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-bold hover:bg-primary/90">
@@ -718,6 +941,6 @@ export default function ServerPage() {
                     </div>
                 )
             }
-        </div >
+        </div>
     );
 }

@@ -263,4 +263,89 @@ export class DashboardController {
             throw new Error(`Failed to execute ${action} on container ${id}: ${e.message}`);
         }
     }
+
+    // --- PM2 MANAGEMENT ---
+    @Get('pm2')
+    async getPm2Processes() {
+        try {
+            const { stdout } = await execAsync('pm2 jlist');
+            const processes = JSON.parse(stdout);
+            return processes.map(p => ({
+                id: p.pm_id,
+                name: p.name,
+                status: p.pm2_env.status, // online, stopped, etc
+                memory: p.monit ? p.monit.memory : 0,
+                cpu: p.monit ? p.monit.cpu : 0,
+                uptime: p.pm2_env.pm_uptime,
+                out_log: p.pm2_env.pm_out_log_path,
+                err_log: p.pm2_env.pm_err_log_path,
+                restarts: p.pm2_env.restart_time
+            }));
+        } catch (e) {
+            console.error("PM2 list failed", e);
+            return [];
+        }
+    }
+
+    @Get('pm2/:id/logs')
+    async getPm2Logs(@Param('id') id: string) {
+        // PM2 IDs are integers
+        if (!/^\d+$/.test(id)) {
+            return { logs: "Invalid PM2 Process ID" };
+        }
+        try {
+            // First get the log paths
+            const { stdout: listStdout } = await execAsync('pm2 jlist');
+            const processes = JSON.parse(listStdout);
+            const proc = processes.find(p => p.pm_id == id);
+
+            if (!proc) return { logs: "Process not found" };
+
+            const outLogPath = proc.pm2_env.pm_out_log_path;
+            const errLogPath = proc.pm2_env.pm_err_log_path;
+
+            // Read last 50 lines of each
+            let outLogs = "", errLogs = "";
+
+            try {
+                if (outLogPath) {
+                    const { stdout } = await execAsync(`tail -n 50 "${outLogPath}"`);
+                    outLogs = stdout;
+                }
+            } catch (e) { }
+
+            try {
+                if (errLogPath) {
+                    const { stdout } = await execAsync(`tail -n 50 "${errLogPath}"`);
+                    errLogs = stdout;
+                }
+            } catch (e) { }
+
+            return {
+                logs: `--- OUT LOGS ---\n${outLogs}\n\n--- ERROR LOGS ---\n${errLogs}`
+            };
+        } catch (e) {
+            return { logs: "Failed to fetch logs: " + e.message };
+        }
+    }
+
+    @Get('pm2/:id/:action')
+    async pm2Action(@Param('id') id: string, @Param('action') action: 'start' | 'stop' | 'restart') {
+        // PM2 IDs are integers
+        if (!/^\d+$/.test(id)) {
+            throw new Error("Invalid PM2 Process ID");
+        }
+        const allowedActions = ['start', 'stop', 'restart'];
+        if (!allowedActions.includes(action)) {
+            throw new Error("Invalid action - " + action);
+        }
+
+        try {
+            await execAsync(`pm2 ${action} ${id}`);
+            await this.activityLogsService.log('PM2_ACTION', `Acción ${action} ejecutada en proceso PM2 ${id}`, 'Admin');
+            return { success: true };
+        } catch (e) {
+            throw new Error(`Failed to execute ${action} on PM2 process ${id}: ${e.message}`);
+        }
+    }
 }
