@@ -202,17 +202,32 @@ export default function PanelPage() {
                             <Activity className="h-4 w-4 text-primary" />
                             Actividad Reciente
                         </h4>
-                        <div className="space-y-3">
+                        <div className="space-y-4 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
                             {activities.length > 0 ? activities.map((log, i) => (
-                                <div key={i} className="flex flex-col gap-1 text-xs border-l-2 border-muted pl-3 relative">
-                                    <div className="flex items-center justify-between">
-                                        <span className="font-semibold text-foreground/80">{log.action.replace('_', ' ')}</span>
-                                        <span className="text-muted-foreground scale-90">{new Date(log.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                <div key={i} className="flex gap-3 items-start group">
+                                    <div className={`mt-0.5 w-2 h-2 rounded-full shrink-0 ${log.action.includes('DELETE') || log.action.includes('fail') ? 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.5)]' :
+                                        log.action.includes('UPDATE') || log.action.includes('EDIT') ? 'bg-yellow-500 shadow-[0_0_8px_rgba(234,179,8,0.5)]' :
+                                            'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.5)]'
+                                        }`} />
+                                    <div className="flex-1 space-y-0.5">
+                                        <div className="flex justify-between items-start">
+                                            <p className="text-xs font-bold text-foreground group-hover:text-primary transition-colors">
+                                                {log.action.replace(/_/g, ' ')}
+                                            </p>
+                                            <span className="text-[10px] text-muted-foreground whitespace-nowrap ml-2 opacity-70">
+                                                {new Date(log.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                            </span>
+                                        </div>
+                                        <p className="text-xs text-muted-foreground leading-snug break-words">
+                                            {log.description}
+                                        </p>
                                     </div>
-                                    <span className="text-muted-foreground line-clamp-1" title={log.description}>{log.description}</span>
                                 </div>
                             )) : (
-                                <div className="text-center py-4 text-xs text-muted-foreground">No recent activity</div>
+                                <div className="text-center py-8 flex flex-col items-center gap-2 text-muted-foreground/50 border-2 border-dashed rounded-xl">
+                                    <Activity className="h-6 w-6" />
+                                    <span className="text-xs font-medium">Sin actividad reciente</span>
+                                </div>
                             )}
                         </div>
                     </div>

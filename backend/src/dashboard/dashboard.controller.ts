@@ -4,6 +4,7 @@ import { exec } from 'child_process';
 import { promisify } from 'util';
 import axios from 'axios';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { ActivityLogsService } from '../activity-logs/activity-logs.service';
 
 const execAsync = promisify(exec);
 
@@ -14,6 +15,7 @@ const MAX_HISTORY = 20;
 @Controller('dashboard')
 @UseGuards(JwtAuthGuard)
 export class DashboardController {
+    constructor(private activityLogsService: ActivityLogsService) { }
 
     @Get('stats')
     async getStats() {
@@ -236,6 +238,7 @@ export class DashboardController {
                         headers: { 'X-API-Key': portainerToken }
                     });
                 }
+                await this.activityLogsService.log('CONTAINER_ACTION', `Acción ${action} ejecutada en contenedor ${id}`, 'Admin');
                 return { success: true };
             } catch (error) {
                 console.error(`Portainer action ${action} failed`, error.message);
@@ -245,6 +248,7 @@ export class DashboardController {
         try {
             const cmd = action === 'delete' ? `docker rm -f ${id}` : `docker ${action} ${id}`;
             await execAsync(cmd);
+            await this.activityLogsService.log('CONTAINER_ACTION', `Acción ${action} ejecutada en contenedor ${id} (Local)`, 'Admin');
             return { success: true };
         } catch (e) {
             throw new Error(`Failed to execute ${action} on container ${id}: ${e.message}`);
