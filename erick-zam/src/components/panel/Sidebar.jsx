@@ -27,12 +27,16 @@ export function Sidebar() {
             )}
         >
             <div className="flex h-[60px] items-center px-4 border-b relative shrink-0">
-                <div className={cn("flex items-center gap-2 font-bold text-lg overflow-hidden whitespace-nowrap transition-all", isCollapsed ? "opacity-0 w-0" : "opacity-100 w-auto")}>
-                    <span className="text-primary">Panel</span> Admin
+                <div className={cn("flex flex-col font-bold overflow-hidden whitespace-nowrap transition-all", isCollapsed ? "opacity-0 w-0" : "opacity-100 w-auto")}>
+                    <span className="text-lg">Erick Villon</span>
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <span className="text-primary font-mono font-bold">&gt;_</span>
+                        <span className="font-bold tracking-widest text-[10px] uppercase">DEVOPS</span>
+                    </div>
                 </div>
 
                 {isCollapsed && (
-                    <div className="absolute left-0 right-0 text-center font-bold text-lg text-primary">PA</div>
+                    <div className="absolute left-0 right-0 text-center font-bold text-lg text-primary">EV</div>
                 )}
 
                 <button
