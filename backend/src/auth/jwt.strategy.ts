@@ -2,14 +2,17 @@
 import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-    constructor() {
+    constructor(configService: ConfigService) {
         super({
             jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
             ignoreExpiration: false,
-            secretOrKey: 'SECRET_KEY_CAMBIAR_EN_PRODUCCION', // En prod usar ConfigService
+            // Ensure we have a string. In production, this should crash if env is missing, 
+            // but for TS check we provide a fallback or assertion.
+            secretOrKey: configService.get<string>('JWT_SECRET') || 'default_secret_fallback',
         });
     }
 

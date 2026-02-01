@@ -6,18 +6,18 @@ import { ProfileModule } from 'src/profile/profile.module';
 import { PassportModule } from '@nestjs/passport';
 import { JwtModule } from '@nestjs/jwt';
 import { JwtStrategy } from './jwt.strategy';
-import { ConfigModule, ConfigService } from '@nestjs/config'; // Import ConfigModule
+import { ConfigModule, ConfigService } from '@nestjs/config';
 
 @Module({
   imports: [
-    ConfigModule, // Add ConfigModule to imports
+    ConfigModule,
     ProfileModule,
     PassportModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => ({
-        secret: 'SECRET_KEY_CAMBIAR_EN_PRODUCCION', // Move to .env later
-        signOptions: { expiresIn: '60m' },
+        secret: configService.get<string>('JWT_SECRET'),
+        signOptions: { expiresIn: '7d' },
       }),
       inject: [ConfigService],
     }),
