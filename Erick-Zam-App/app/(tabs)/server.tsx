@@ -90,7 +90,10 @@ export default function ServerScreen() {
 
           {/* Circular Gauge Section */}
           <View className="items-center mb-10">
-            <CircularProgress value={98.5} />
+            {/* <CircularProgress value={98.5} /> */}
+            <View className="w-40 h-40 bg-zinc-900 rounded-full items-center justify-center border border-zinc-800">
+              <Text className="text-white font-bold">98.5%</Text>
+            </View>
             <View className="mt-6 flex-row gap-2 items-center bg-green-500/10 px-4 py-2 rounded-full border border-green-500/20">
               <View className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
               <Text className="text-green-400 font-bold text-sm">SYSTEM ONLINE</Text>
@@ -104,7 +107,7 @@ export default function ServerScreen() {
                 <Cpu size={16} color="#4ade80" />
                 <Text className="text-zinc-400 text-xs font-bold">CPU LOAD</Text>
               </View>
-              <LineChart
+              {/* <LineChart
                 data={{ ...chartData, datasets: [{ data: [30, 40, 35, 50, 45, stats?.cpu || 30] }] }}
                 width={width / 2.5}
                 height={100}
@@ -123,7 +126,10 @@ export default function ServerScreen() {
                 }}
                 bezier
                 style={{ paddingRight: 0 }}
-              />
+              /> */}
+              <View className="h-[100px] bg-zinc-800/50 rounded-lg items-center justify-center">
+                <Text className="text-zinc-600">Chart Placeholder</Text>
+              </View>
             </View>
 
             <View className="flex-1 bg-zinc-900/50 border border-white/5 p-4 rounded-2xl overflow-hidden">
@@ -131,7 +137,7 @@ export default function ServerScreen() {
                 <Database size={16} color="#3b82f6" />
                 <Text className="text-zinc-400 text-xs font-bold">RAM USAGE</Text>
               </View>
-              <LineChart
+              {/* <LineChart
                 data={{ ...chartData, datasets: [{ data: [60, 65, 62, 70, 68, stats?.memory || 65] }] }}
                 width={width / 2.5}
                 height={100}
@@ -150,7 +156,10 @@ export default function ServerScreen() {
                 }}
                 bezier
                 style={{ paddingRight: 0 }}
-              />
+              /> */}
+              <View className="h-[100px] bg-zinc-800/50 rounded-lg items-center justify-center">
+                <Text className="text-zinc-600">Chart Placeholder</Text>
+              </View>
             </View>
           </View>
 

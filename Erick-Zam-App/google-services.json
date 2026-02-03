@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "57865212014",
+    "project_id": "erick-zam",
+    "storage_bucket": "erick-zam.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:57865212014:android:2ef13cb94853f9c6d7d67f",
+        "android_client_info": {
+          "package_name": "dev.erickvillon.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCYFfHGvpnSm9_05zdQSPH8lOkZoFqwUi4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
