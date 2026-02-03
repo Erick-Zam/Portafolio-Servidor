@@ -1,4 +1,4 @@
-import { Controller, Get, Param, UseGuards } from '@nestjs/common';
+import { Controller, Get, Param, UseGuards, Post, Body } from '@nestjs/common';
 import * as os from 'os';
 import { exec } from 'child_process';
 import { promisify } from 'util';
@@ -214,8 +214,8 @@ export class DashboardController {
         }
     }
 
-    @Get('containers/:id/:action')
-    async containerAction(@Param('id') id: string, @Param('action') action: 'start' | 'stop' | 'restart' | 'delete') {
+    @Post('containers/:id/:action')
+    async containerAction(@Param('id') id: string, @Param('action') action: 'start' | 'stop' | 'restart' | 'delete', @Body() body: any) {
         if (!/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(id)) {
             throw new Error("Invalid container ID");
         }
@@ -223,6 +223,10 @@ export class DashboardController {
         if (!allowedActions.includes(action)) {
             throw new Error("Invalid action - " + action);
         }
+
+        const source = body?.source ? `(${body.source})` : '(API)';
+        const reason = body?.reason || '';
+        const user = body?.user || 'Admin';
 
         const portainerUrl = process.env.PORTAINER_URL;
         const portainerToken = process.env.PORTAINER_TOKEN;
@@ -247,7 +251,7 @@ export class DashboardController {
                         headers: { 'X-API-Key': portainerToken }
                     });
                 }
-                await this.activityLogsService.log('CONTAINER_ACTION', `Acción ${action} ejecutada en contenedor ${id}`, 'Admin');
+                await this.activityLogsService.log('CONTAINER_ACTION', `Acción ${action} en contenedor ${id} ${reason}`, user, source);
                 return { success: true };
             } catch (error) {
                 console.error(`Portainer action ${action} failed`, error.message);
@@ -257,7 +261,7 @@ export class DashboardController {
         try {
             const cmd = action === 'delete' ? `docker rm -f ${id}` : `docker ${action} ${id}`;
             await execAsync(cmd);
-            await this.activityLogsService.log('CONTAINER_ACTION', `Acción ${action} ejecutada en contenedor ${id} (Local)`, 'Admin');
+            await this.activityLogsService.log('CONTAINER_ACTION', `Acción ${action} en contenedor ${id} (Local) ${reason}`, user, source);
             return { success: true };
         } catch (e) {
             throw new Error(`Failed to execute ${action} on container ${id}: ${e.message}`);
@@ -329,8 +333,8 @@ export class DashboardController {
         }
     }
 
-    @Get('pm2/:id/:action')
-    async pm2Action(@Param('id') id: string, @Param('action') action: 'start' | 'stop' | 'restart') {
+    @Post('pm2/:id/:action')
+    async pm2Action(@Param('id') id: string, @Param('action') action: 'start' | 'stop' | 'restart', @Body() body: any) {
         // PM2 IDs are integers
         if (!/^\d+$/.test(id)) {
             throw new Error("Invalid PM2 Process ID");
@@ -340,9 +344,13 @@ export class DashboardController {
             throw new Error("Invalid action - " + action);
         }
 
+        const source = body?.source ? `(${body.source})` : '(API)';
+        const reason = body?.reason || '';
+        const user = body?.user || 'Admin';
+
         try {
             await execAsync(`pm2 ${action} ${id}`);
-            await this.activityLogsService.log('PM2_ACTION', `Acción ${action} ejecutada en proceso PM2 ${id}`, 'Admin');
+            await this.activityLogsService.log('PM2_ACTION', `Acción ${action} en proceso PM2 ${id} ${reason}`, user, source);
             return { success: true };
         } catch (e) {
             throw new Error(`Failed to execute ${action} on PM2 process ${id}: ${e.message}`);

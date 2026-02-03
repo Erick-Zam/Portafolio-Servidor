@@ -1,7 +1,8 @@
 import axios from 'axios';
 import * as SecureStore from 'expo-secure-store';
 
-const API_URL = 'https://backend.erickvillon.dev';
+// Replace with your local IP if testing on device, or http://localhost:3000 for emulator
+const API_URL = 'http://192.168.100.9:3000';
 
 export const api = axios.create({
     baseURL: API_URL,

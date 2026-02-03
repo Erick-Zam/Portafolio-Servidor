@@ -287,7 +287,10 @@ export default function ServerPage() {
         const config = { headers: { Authorization: `Bearer ${token}` } };
 
         try {
-            await axios.get(`${baseUrl}/dashboard/containers/${id}/${action}`, config);
+            await axios.post(`${baseUrl}/dashboard/containers/${id}/${action}`, {
+                source: 'web_dashboard',
+                reason: 'User Action via Web Dashboard'
+            }, config);
 
             Swal.fire({
                 icon: 'success',
@@ -351,7 +354,10 @@ export default function ServerPage() {
         const config = { headers: { Authorization: `Bearer ${token}` } };
 
         try {
-            await axios.get(`${baseUrl}/dashboard/pm2/${id}/${action}`, config);
+            await axios.post(`${baseUrl}/dashboard/pm2/${id}/${action}`, {
+                source: 'web_dashboard',
+                reason: 'User Action via Web Dashboard'
+            }, config);
             Swal.fire({ icon: 'success', title: 'Éxito', text: `Acción completada.`, timer: 1500, showConfirmButton: false, background: '#09090b', color: '#fff' });
             await fetchData();
         } catch (error) {

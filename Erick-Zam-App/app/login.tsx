@@ -53,10 +53,10 @@ export default function LoginScreen() {
                         </Animated.View>
 
                         {/* Form Section */}
-                        <Animated.View entering={FadeInDown.delay(400).springify()} className="space-y-4">
+                        <Animated.View entering={FadeInDown.delay(400).springify()} className="gap-4">
 
                             {/* Email Input */}
-                            <View className="space-y-1.5">
+                            <View className="gap-2">
                                 <Text className="text-zinc-400 ml-1 text-sm font-medium">Email</Text>
                                 <View className="flex-row items-center bg-zinc-900/80 border border-zinc-800 rounded-xl px-4 h-14 focus:border-green-500/50 transition-colors">
                                     <Mail size={20} color="#71717a" />
@@ -73,7 +73,7 @@ export default function LoginScreen() {
                             </View>
 
                             {/* Password Input */}
-                            <View className="space-y-1.5 mt-4">
+                            <View className="gap-2 mt-4">
                                 <Text className="text-zinc-400 ml-1 text-sm font-medium">Password</Text>
                                 <View className="flex-row items-center bg-zinc-900/80 border border-zinc-800 rounded-xl px-4 h-14 focus:border-green-500/50 transition-colors">
                                     <Lock size={20} color="#71717a" />
@@ -109,7 +109,7 @@ export default function LoginScreen() {
                                     colors={['#16a34a', '#15803d']}
                                     start={{ x: 0, y: 0 }}
                                     end={{ x: 1, y: 0 }}
-                                    className="h-14 rounded-xl items-center justify-center flex-row space-x-2"
+                                    className="h-14 rounded-xl items-center justify-center flex-row gap-2"
                                 >
                                     {login.isPending ? (
                                         <Loader2 size={24} color="white" className="animate-spin" />

@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
-import { useRouter, useSegments } from 'expo-router';
+import { useRouter, useSegments, useRootNavigationState } from 'expo-router';
 
 type AuthType = {
     userToken: string | null;
@@ -25,6 +25,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const [isLoading, setIsLoading] = useState(true);
     const router = useRouter();
     const segments = useSegments();
+    const rootNavigationState = useRootNavigationState();
 
     useEffect(() => {
         const checkAuth = async () => {
@@ -45,20 +46,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     useEffect(() => {
         if (isLoading) return;
+        if (!rootNavigationState?.key) return; // Wait for navigation to be ready
 
         const inAuthGroup = segments[0] === '(tabs)';
 
         if (!userToken && inAuthGroup) {
-            // Si no hay token y trata de entrar a tabs -> Login
+            // No token, trying to access protected route -> Redirect to Login
             router.replace('/login');
         } else if (userToken && segments[0] === 'login') {
-            // Si hay token y está en login -> Dashboard
+            // Token present, on login page -> Redirect to Dashboard
             router.replace('/(tabs)');
         } else if (userToken && !segments[0]) {
-            // Root -> Dashboard
+            // Token present, at root -> Redirect to Dashboard
             router.replace('/(tabs)');
         }
-    }, [userToken, isLoading, segments]);
+    }, [userToken, isLoading, segments, rootNavigationState]);
 
     const signIn = async (token: string) => {
         await SecureStore.setItemAsync('auth_token', token);
@@ -71,6 +73,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUserToken(null);
         router.replace('/login');
     };
+
+    // Prevent rendering until we know the auth state AND navigation is ready
+    if (isLoading || !rootNavigationState?.key) {
+        return null;
+    }
 
     return (
         <AuthContext.Provider value={{ userToken, isLoading, signIn, signOut }}>

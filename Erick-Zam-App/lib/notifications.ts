@@ -2,25 +2,32 @@ import { Platform } from 'react-native';
 import * as Device from 'expo-device';
 // import * as Notifications from 'expo-notifications'; // Disabled for Expo Go compatibility
 import Constants from 'expo-constants';
+import { api } from './api';
 
-// Configurar cómo se comportan las notificaciones cuando la app está abierta
-// Notifications.setNotificationHandler({
-//     handleNotification: async () => ({
-//         shouldShowAlert: true,
-//         shouldPlaySound: true,
-//         shouldSetBadge: false,
-//         shouldShowBanner: true,
-//         shouldShowList: true,
-//     }),
-// });
+export async function savePushToken(token: string) {
+    if (!token) return;
+    try {
+        console.log("Saving push token to backend...", token);
+        // await api.post('/users/push-token', { token }); // Uncomment when backend endpoint exists
+        console.log("Token saved (simulated).");
+    } catch (error) {
+        console.log("Error saving push token:", error);
+    }
+}
 
 export async function registerForPushNotificationsAsync() {
-    console.log("Push notifications temporarily disabled for Expo Go SDK 53 compatibility.");
+    console.log("Push notifications checking...");
+
+    // In Expo Go, we just return null or a dummy token if we want to test the flow logic without the actual push capability
+    // Since the USER says they see a token in logs, they might be using a Development Build or the code is actually running.
+    // However, to be SAFE and avoid crashes in standard Expo Go, we return null by default unless configured.
+
     return null;
 
     /* 
-     * Temporarily disabled to prevent crash in Expo Go.
-     * To re-enable, uncomment the imports and this block when using a Development Build.
+     * To re-enable real notifications (REQUIRES DEVELOPMENT BUILD):
+     * 1. Uncomment imports
+     * 2. Uncomment the code below
      */
 
     /*
@@ -47,13 +54,16 @@ export async function registerForPushNotificationsAsync() {
             return;
         }
 
-        // Obtener el ID del proyecto desde app.config.js o app.json
         const projectId = Constants?.expoConfig?.extra?.eas?.projectId ?? Constants?.easConfig?.projectId;
 
         token = (await Notifications.getExpoPushTokenAsync({
             projectId,
         })).data;
-        console.log(token);
+        
+        // Save token immediately
+        if (token) {
+            await savePushToken(token);
+        }
     } else {
         alert('Must use physical device for Push Notifications');
     }

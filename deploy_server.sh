@@ -47,6 +47,10 @@ ssh -tt $USER@$SERVER_IP << 'EOF'
         echo "🔹 Procesando Backend..."
         cd backend
         npm install
+        
+        echo "🌱 Ejecutando seed de proyectos..."
+        node scripts/seed-projects.js
+        
         npm run build
         
         echo "🔄 Reiniciando proceso PM2 del Backend..."
