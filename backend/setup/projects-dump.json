@@ -1,0 +1,1628 @@
+[
+  {
+    "title": "Portafolio-Servidor",
+    "description": "Plataforma personal Fullstack desarrollada con una arquitectura moderna. El backend en NestJS gestiona una base de datos MongoDB para dinámica de proyectos, métricas y autenticación JWT. El frontend en Next.js ofrece una experiencia de usuario fluida con animaciones y diseño responsivo. Incluye integración con Docker y PM2 para despliegue continuo.",
+    "githubUrl": "https://github.com/Erick-Zam/Portafolio-Servidor",
+    "isPrivate": true,
+    "technologies": [
+      "JavaScript",
+      "TypeScript",
+      "NestJS",
+      "Next.js",
+      "MongoDB",
+      "Docker",
+      "PM2",
+      "Socket.io"
+    ],
+    "category": "Web App",
+    "year": 2026,
+    "repoId": 1145546969,
+    "repoName": "Portafolio-Servidor",
+    "features": [
+      "Dashboard Administrativo",
+      "Monitoreo de Servidor en Tiempo Real",
+      "Gestión de Contenido (CMS) para Proyectos",
+      "Autenticación Segura",
+      "Integración con API de GitHub"
+    ],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "UG-Proyect",
+    "description": "Plataforma académica desarrollada para la Universidad de Guayaquil (UG). Facilita la gestión de recursos estudiantiles y seguimiento de proyectos.",
+    "githubUrl": "https://github.com/Erick-Zam/UG-Proyect",
+    "isPrivate": true,
+    "technologies": [
+      "JavaScript",
+      "PHP",
+      "MySQL",
+      "Bootstrap"
+    ],
+    "category": "Web App",
+    "year": 2026,
+    "repoId": 1140294775,
+    "repoName": "UG-Proyect",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "Proyecto-Rivalesa",
+    "description": "Sistema de gestión interna para la empresa Rivalesa. Incluye módulos de inventario, facturación y control de personal.",
+    "githubUrl": "https://github.com/Erick-Zam/Proyecto-Rivalesa",
+    "isPrivate": true,
+    "technologies": [
+      "JavaScript",
+      "Node.js",
+      "React",
+      "PostgreSQL"
+    ],
+    "category": "Web App",
+    "year": 2026,
+    "repoId": 1134557815,
+    "repoName": "Proyecto-Rivalesa",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "Traductor-Ch-Es-En",
+    "description": "Herramienta de software desarrollada en Python para la traducción automatizada y asistida entre Chino, Español e Inglés. Diseñada para facilitar la comprensión de documentos técnicos o subtítulos.",
+    "githubUrl": "https://github.com/Erick-Zam/Traductor-Ch-Es-En",
+    "isPrivate": false,
+    "technologies": [
+      "Python",
+      "Google Translate API",
+      "Pandas"
+    ],
+    "category": "AI/Data",
+    "year": 2025,
+    "repoId": 1078521726,
+    "repoName": "Traductor-Ch-Es-En",
+    "features": [
+      "Traducción de archivos de texto",
+      "Interfaz de línea de comandos",
+      "Soporte para múltiples dialectos chinos",
+      "Exportación a formatos estándar"
+    ],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "BioTea",
+    "description": "Sistema IoT integral para el monitoreo ambiental en cultivos de té biológico. Utiliza microcontroladores ESP32 para recolectar datos de humedad, temperatura y luz, transmitiéndolos a una plataforma central para su análisis.",
+    "githubUrl": "https://github.com/Erick-Zam/BioTea",
+    "isPrivate": false,
+    "technologies": [
+      "TypeScript",
+      "IoT",
+      "ESP32",
+      "C++",
+      "MQTT"
+    ],
+    "category": "IoT",
+    "year": 2024,
+    "repoId": 808526126,
+    "repoName": "BioTea",
+    "features": [
+      "Monitoreo en tiempo real",
+      "Alertas automáticas de condiciones adversas",
+      "Histórico de datos ambientales",
+      "Dashboard de visualización"
+    ],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "miku-miku-miiiiii",
+    "description": "Proyecto experimental de frontend con animaciones y diseño creativo.",
+    "githubUrl": "https://github.com/Erick-Zam/miku-miku-miiiiii",
+    "isPrivate": false,
+    "technologies": [
+      "JavaScript",
+      "CSS",
+      "HTML"
+    ],
+    "category": "Web App",
+    "year": 2026,
+    "repoId": 1136254009,
+    "repoName": "miku-miku-miiiiii",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "maps-ug",
+    "description": "Proyecto de desarrollo web moderno utilizando ecosistema JavaScript.",
+    "githubUrl": "https://github.com/Erick-Zam/maps-ug",
+    "isPrivate": true,
+    "technologies": [
+      "JavaScript"
+    ],
+    "category": "Web App",
+    "year": 2025,
+    "repoId": 1112604311,
+    "repoName": "maps-ug",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "DiabetesIA",
+    "description": "Modelo de Inteligencia Artificial diseñado para predecir la probabilidad de diabetes en pacientes basándose en indicadores clínicos como glucosa, IMC y edad. Entrenado con datasets médicos estándar para alta precisión.",
+    "githubUrl": "https://github.com/Erick-Zam/DiabetesIA",
+    "isPrivate": true,
+    "technologies": [
+      "TypeScript",
+      "Python",
+      "Scikit-Learn",
+      "FastAPI",
+      "Pandas"
+    ],
+    "category": "AI/Data",
+    "year": 2025,
+    "repoId": 1117529398,
+    "repoName": "DiabetesIA",
+    "features": [
+      "Predicción en tiempo real via API",
+      "Análisis de factores de riesgo",
+      "Interfaz web para ingreso de datos médicos"
+    ],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "CrudPoliza",
+    "description": "Proyecto de desarrollo web moderno utilizando ecosistema JavaScript.",
+    "githubUrl": "https://github.com/Erick-Zam/CrudPoliza",
+    "isPrivate": true,
+    "technologies": [
+      "JavaScript"
+    ],
+    "category": "Web App",
+    "year": 2025,
+    "repoId": 1085087959,
+    "repoName": "CrudPoliza",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "Web",
+    "description": "Proyecto de desarrollo web moderno utilizando ecosistema JavaScript.",
+    "githubUrl": "https://github.com/Erick-Zam/Web",
+    "isPrivate": true,
+    "technologies": [
+      "TypeScript"
+    ],
+    "category": "Web App",
+    "year": 2025,
+    "repoId": 1073345037,
+    "repoName": "Web",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "auto-form2",
+    "description": "Sin descripción disponible.",
+    "githubUrl": "https://github.com/Erick-Zam/auto-form2",
+    "isPrivate": true,
+    "technologies": [
+      "HTML"
+    ],
+    "category": "Other",
+    "year": 2023,
+    "repoId": 715326738,
+    "repoName": "auto-form2",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "Erick-Zam",
+    "description": "Pagina principal del servidor erick-zam.rocks",
+    "githubUrl": "https://github.com/Erick-Zam/Erick-Zam",
+    "isPrivate": true,
+    "technologies": [
+      "CSS"
+    ],
+    "category": "Other",
+    "year": 2024,
+    "repoId": 749101589,
+    "repoName": "Erick-Zam",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "BluetoothApp",
+    "description": "Proyecto de desarrollo web moderno utilizando ecosistema JavaScript.",
+    "githubUrl": "https://github.com/Erick-Zam/BluetoothApp",
+    "isPrivate": true,
+    "technologies": [
+      "TypeScript"
+    ],
+    "category": "Web App",
+    "year": 2025,
+    "repoId": 1008986205,
+    "repoName": "BluetoothApp",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "Predict",
+    "description": "Proyecto de desarrollo web moderno utilizando ecosistema JavaScript.",
+    "githubUrl": "https://github.com/Erick-Zam/Predict",
+    "isPrivate": true,
+    "technologies": [
+      "JavaScript"
+    ],
+    "category": "Web App",
+    "year": 2025,
+    "repoId": 994431812,
+    "repoName": "Predict",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "Web-Isaitur",
+    "description": "Proyecto de desarrollo web moderno utilizando ecosistema JavaScript.",
+    "githubUrl": "https://github.com/Erick-Zam/Web-Isaitur",
+    "isPrivate": true,
+    "technologies": [
+      "JavaScript"
+    ],
+    "category": "Web App",
+    "year": 2025,
+    "repoId": 987458497,
+    "repoName": "Web-Isaitur",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "Web-Predic",
+    "description": "Interfaz web para visualizar predicciones de modelos de Machine Learning. Permite a los usuarios interactuar con modelos de datos complejos de forma sencilla.",
+    "githubUrl": "https://github.com/Erick-Zam/Web-Predic",
+    "isPrivate": true,
+    "technologies": [
+      "Jupyter Notebook",
+      "Python",
+      "Streamlit"
+    ],
+    "category": "AI/Data",
+    "year": 2025,
+    "repoId": 981691945,
+    "repoName": "Web-Predic",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "Medidas",
+    "description": "Proyecto de desarrollo web moderno utilizando ecosistema JavaScript.",
+    "githubUrl": "https://github.com/Erick-Zam/Medidas",
+    "isPrivate": true,
+    "technologies": [
+      "JavaScript"
+    ],
+    "category": "Web App",
+    "year": 2025,
+    "repoId": 1018752924,
+    "repoName": "Medidas",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "Prueba",
+    "description": "Sin descripción disponible.",
+    "githubUrl": "https://github.com/Erick-Zam/Prueba",
+    "isPrivate": true,
+    "technologies": [],
+    "category": "Other",
+    "year": 2025,
+    "repoId": 1005186089,
+    "repoName": "Prueba",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "Codigo-Cacao",
+    "description": "Scripting y análisis de datos utilizando Python.",
+    "githubUrl": "https://github.com/Erick-Zam/Codigo-Cacao",
+    "isPrivate": true,
+    "technologies": [
+      "Jupyter Notebook"
+    ],
+    "category": "AI/Data",
+    "year": 2025,
+    "repoId": 1007293628,
+    "repoName": "Codigo-Cacao",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "Luis",
+    "description": "Aplicación backend desarrollada en PHP, enfocada en la gestión de datos y servicios API.",
+    "githubUrl": "https://github.com/Erick-Zam/Luis",
+    "isPrivate": true,
+    "technologies": [
+      "PHP"
+    ],
+    "category": "Backend",
+    "year": 2025,
+    "repoId": 1006383521,
+    "repoName": "Luis",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "tesiss",
+    "description": "tesisfirst",
+    "githubUrl": "https://github.com/Erick-Zam/tesiss",
+    "isPrivate": false,
+    "technologies": [
+      "PHP"
+    ],
+    "category": "Backend",
+    "year": 2025,
+    "repoId": 1006378467,
+    "repoName": "tesiss",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "stack-navigations",
+    "description": "Proyecto educativo y plantilla base que demuestra la implementación correcta de navegación por 'Stack' en aplicaciones móviles con Expo y React Native.",
+    "githubUrl": "https://github.com/Erick-Zam/stack-navigations",
+    "isPrivate": false,
+    "technologies": [
+      "JavaScript",
+      "React Native",
+      "Expo",
+      "React Navigation"
+    ],
+    "category": "Mobile",
+    "year": 2025,
+    "repoId": 995701983,
+    "repoName": "stack-navigations",
+    "features": [
+      "Ejemplos de navegación anidada",
+      "Manejo de parámetros entre pantallas",
+      "Personalización de headers",
+      "Transiciones fluidas"
+    ],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "Auto-Form",
+    "description": "Sin descripción disponible.",
+    "githubUrl": "https://github.com/Erick-Zam/Auto-Form",
+    "isPrivate": true,
+    "technologies": [
+      "HTML"
+    ],
+    "category": "Other",
+    "year": 2024,
+    "repoId": 903859405,
+    "repoName": "Auto-Form",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "travel-chatbot",
+    "description": "Chatbot inteligente enfocado en el sector turístico. Capaz de recomendar destinos, hoteles y actividades basándose en las preferencias del usuario mediante procesamiento de lenguaje natural.",
+    "githubUrl": "https://github.com/Erick-Zam/travel-chatbot",
+    "isPrivate": true,
+    "technologies": [
+      "JavaScript",
+      "Node.js",
+      "NLP",
+      "Dialogflow"
+    ],
+    "category": "Web App",
+    "year": 2025,
+    "repoId": 981690938,
+    "repoName": "travel-chatbot",
+    "features": [
+      "Conversación fluida y contextual",
+      "Recomendaciones personalizadas",
+      "Integración con APIs de turismo",
+      "Soporte multi-idioma"
+    ],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "Pruebas",
+    "description": "Scripting y análisis de datos utilizando Python.",
+    "githubUrl": "https://github.com/Erick-Zam/Pruebas",
+    "isPrivate": true,
+    "technologies": [
+      "Python"
+    ],
+    "category": "AI/Data",
+    "year": 2024,
+    "repoId": 837011643,
+    "repoName": "Pruebas",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "Finca-Nasly",
+    "description": "Proyecto de desarrollo web moderno utilizando ecosistema JavaScript.",
+    "githubUrl": "https://github.com/Erick-Zam/Finca-Nasly",
+    "isPrivate": true,
+    "technologies": [
+      "JavaScript"
+    ],
+    "category": "Web App",
+    "year": 2024,
+    "repoId": 874448258,
+    "repoName": "Finca-Nasly",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "Tj-Tesis",
+    "description": "Proyecto de tesis enfocado en soluciones tecnológicas para el sector agrícola. Integra desarrollo web y hardware para resolver problemas específicos de gestión de cultivos.",
+    "githubUrl": "https://github.com/Erick-Zam/Tj-Tesis",
+    "isPrivate": true,
+    "technologies": [
+      "JavaScript",
+      "PHP",
+      "MySQL",
+      "Arduino"
+    ],
+    "category": "Web App",
+    "year": 2025,
+    "repoId": 916567794,
+    "repoName": "Tj-Tesis",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "Noti",
+    "description": "Proyecto de desarrollo web moderno utilizando ecosistema JavaScript.",
+    "githubUrl": "https://github.com/Erick-Zam/Noti",
+    "isPrivate": true,
+    "technologies": [
+      "JavaScript"
+    ],
+    "category": "Web App",
+    "year": 2025,
+    "repoId": 926808365,
+    "repoName": "Noti",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "Tj-Ble",
+    "description": "Aplicación móvil para comunicación Bluetooth Low Energy (BLE) con dispositivos IoT de campo. Permite configuración y diagnóstico in-situ sin necesidad de conexión a internet.",
+    "githubUrl": "https://github.com/Erick-Zam/Tj-Ble",
+    "isPrivate": true,
+    "technologies": [
+      "JavaScript",
+      "React Native",
+      "BLE"
+    ],
+    "category": "Mobile",
+    "year": 2025,
+    "repoId": 926092901,
+    "repoName": "Tj-Ble",
+    "features": [
+      "Escaneo de dispositivos BLE",
+      "Lectura y escritura de características",
+      "Gráficos de datos en tiempo real",
+      "Configuración de parámetros de hardware"
+    ],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "Finca-Fajardo",
+    "description": "Proyecto de desarrollo web moderno utilizando ecosistema JavaScript.",
+    "githubUrl": "https://github.com/Erick-Zam/Finca-Fajardo",
+    "isPrivate": true,
+    "technologies": [
+      "JavaScript"
+    ],
+    "category": "Web App",
+    "year": 2024,
+    "repoId": 873850219,
+    "repoName": "Finca-Fajardo",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "GPS-U - Sistema de Seguimiento en Tiempo Real",
+    "description": "Aplicación móvil para universidades que permite el seguimiento de ubicaciones en tiempo real de dispositivos registrados. Ideal para monitoreo de transporte estudiantil, seguridad en campus y rastreo de activos universitarios. La aplicación utiliza React Native con Expo y TypeScript, y se integra con un backend mediante una API REST.",
+    "githubUrl": "https://github.com/Erick-Zam/Gps-U",
+    "isPrivate": true,
+    "technologies": [
+      "React Native",
+      "Expo",
+      "TypeScript",
+      "Expo Router",
+      "React Native Maps",
+      "Expo Location",
+      "Expo Secure Store",
+      "Axios",
+      "MySQL"
+    ],
+    "category": "Mobile",
+    "year": 2025,
+    "repoId": 899950141,
+    "repoName": "Gps-U",
+    "features": [
+      "Seguimiento GPS en tiempo real",
+      "Administración de múltiples dispositivos",
+      "Mapas interactivos con ajuste de zoom",
+      "Registro y autenticación de usuarios",
+      "Notificaciones y alertas de ubicación",
+      "Historial de ubicaciones",
+      "Gestión de perfiles de usuario",
+      "Almacenamiento seguro de datos sensibles"
+    ],
+    "architecture": {
+      "frontend": {
+        "framework": "React Native con Expo",
+        "routing": "Expo Router (file-based routing)",
+        "state": "Context API con React Hooks",
+        "secure_storage": "Expo SecureStore",
+        "key_components": [
+          "Mapas interactivos (react-native-maps)",
+          "Geolocalización (expo-location)",
+          "Gestión de formularios",
+          "Componentes de interfaz personalizados"
+        ]
+      },
+      "backend": {
+        "server": "PHP con API REST",
+        "database": "MySQL",
+        "authentication": "Token-based",
+        "apis": [
+          "Gestión de usuarios",
+          "Gestión de dispositivos",
+          "Actualización de coordenadas GPS",
+          "Notificaciones"
+        ]
+      },
+      "database": {
+        "type": "MySQL",
+        "tables": [
+          {
+            "name": "Usuarios",
+            "description": "Almacena información de usuarios registrados",
+            "fields": [
+              "id",
+              "nombre",
+              "apellido",
+              "token",
+              "cedula",
+              "telefono",
+              "direccion",
+              "correo",
+              "pass",
+              "state_user"
+            ]
+          },
+          {
+            "name": "Dispositivos",
+            "description": "Almacena dispositivos GPS registrados",
+            "fields": [
+              "id",
+              "usuario_id",
+              "nombre",
+              "descripcion",
+              "state_dis"
+            ]
+          },
+          {
+            "name": "Notificaciones",
+            "description": "Almacena notificaciones y registros de ubicación",
+            "fields": [
+              "id",
+              "dispositivo_id",
+              "longitud",
+              "latitud",
+              "hora",
+              "fecha",
+              "mensaje",
+              "state_not"
+            ]
+          }
+        ]
+      }
+    },
+    "userFlows": [
+      {
+        "name": "Registro e inicio de sesión",
+        "steps": [
+          "Usuario abre la aplicación",
+          "Completa formulario de registro",
+          "Recibe confirmación",
+          "Inicia sesión con credenciales",
+          "Es redirigido al mapa principal"
+        ]
+      },
+      {
+        "name": "Añadir y monitorear dispositivo",
+        "steps": [
+          "Usuario accede a la pantalla principal",
+          "Pulsa botón para añadir dispositivo",
+          "Completa nombre y descripción",
+          "El dispositivo aparece en la lista",
+          "Selecciona dispositivo para ver en mapa",
+          "Ajusta intervalo de actualización",
+          "Monitorea ubicación en tiempo real"
+        ]
+      },
+      {
+        "name": "Gestión de notificaciones",
+        "steps": [
+          "Usuario recibe notificación de ubicación",
+          "Accede a la sección de notificaciones",
+          "Revisa detalles de la alerta",
+          "Visualiza ubicación en mapa",
+          "Marca como leída o toma acción"
+        ]
+      }
+    ],
+    "databaseSchema": {
+      "Usuarios": {
+        "id": "INT, PK, AUTO_INCREMENT",
+        "nombre": "VARCHAR(100), NOT NULL",
+        "apellido": "VARCHAR(100), NOT NULL",
+        "token": "VARCHAR(255), NOT NULL",
+        "cedula": "VARCHAR(20), NOT NULL, UNIQUE",
+        "telefono": "VARCHAR(20), NOT NULL",
+        "direccion": "VARCHAR(255), NOT NULL",
+        "correo": "VARCHAR(100), NOT NULL, UNIQUE",
+        "pass": "VARCHAR(255)",
+        "state_user": "INT, DEFAULT 1"
+      },
+      "Dispositivos": {
+        "id": "INT, PK, AUTO_INCREMENT",
+        "usuario_id": "INT, FK to Usuarios.id",
+        "nombre": "VARCHAR(100), NOT NULL",
+        "descripcion": "TEXT",
+        "state_dis": "INT, DEFAULT 1"
+      },
+      "Notificaciones": {
+        "id": "INT, PK, AUTO_INCREMENT",
+        "dispositivo_id": "INT, FK to Dispositivos.id",
+        "longitud": "FLOAT",
+        "latitud": "FLOAT",
+        "hora": "TIME, NOT NULL",
+        "fecha": "DATETIME, DEFAULT CURRENT_TIMESTAMP",
+        "mensaje": "TEXT, NOT NULL",
+        "state_not": "INT, DEFAULT 1"
+      }
+    },
+    "securityFeatures": [
+      "Almacenamiento seguro de credenciales con Expo SecureStore",
+      "Autenticación basada en tokens",
+      "Permisos de ubicación gestionados con Expo Location",
+      "Validación de datos en frontend y backend",
+      "Encriptación de contraseñas en la base de datos"
+    ],
+    "setupInstructions": [
+      "Clonar el repositorio",
+      "Instalar dependencias: npm install",
+      "Configurar archivo Utils.ts con la URL de la API",
+      "Ejecutar en desarrollo: npx expo start",
+      "Para producción: npx expo build:android o npx expo build:ios"
+    ],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "prueba-web",
+    "description": "Pruebas de pagina web",
+    "githubUrl": "https://github.com/Erick-Zam/prueba-web",
+    "isPrivate": true,
+    "technologies": [
+      "TypeScript"
+    ],
+    "category": "Web App",
+    "year": 2024,
+    "repoId": 902051258,
+    "repoName": "prueba-web",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "Tj-Irrigations-App",
+    "description": "Sistema de gestión de riego inteligente para optimización del uso del agua en agricultura. Controla válvulas y bombas basándose en lecturas de sensores de humedad del suelo.",
+    "githubUrl": "https://github.com/Erick-Zam/Tj-Irrigations-App",
+    "isPrivate": true,
+    "technologies": [
+      "TypeScript",
+      "IoT",
+      "React",
+      "Node.js"
+    ],
+    "category": "IoT",
+    "year": 2024,
+    "repoId": 886384869,
+    "repoName": "Tj-Irrigations-App",
+    "features": [
+      "Programación de horarios de riego",
+      "Control manual y automático",
+      "Lectura de sensores de humedad",
+      "Reportes de consumo de agua"
+    ],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "Tj-Web",
+    "description": "Proyecto de desarrollo web moderno utilizando ecosistema JavaScript.",
+    "githubUrl": "https://github.com/Erick-Zam/Tj-Web",
+    "isPrivate": true,
+    "technologies": [
+      "TypeScript"
+    ],
+    "category": "Web App",
+    "year": 2024,
+    "repoId": 812854498,
+    "repoName": "Tj-Web",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "Tj-Irrigations",
+    "description": "Sistema de gestión de riego inteligente para optimización del uso del agua en agricultura. Controla válvulas y bombas basándose en lecturas de sensores de humedad del suelo.",
+    "githubUrl": "https://github.com/Erick-Zam/Tj-Irrigations",
+    "isPrivate": true,
+    "technologies": [
+      "TypeScript",
+      "IoT",
+      "React",
+      "Node.js"
+    ],
+    "category": "IoT",
+    "year": 2024,
+    "repoId": 809543457,
+    "repoName": "Tj-Irrigations",
+    "features": [
+      "Programación de horarios de riego",
+      "Control manual y automático",
+      "Lectura de sensores de humedad",
+      "Reportes de consumo de agua"
+    ],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "Erick-Zam.github.io",
+    "description": "Sin descripción disponible.",
+    "githubUrl": "https://github.com/Erick-Zam/Erick-Zam.github.io",
+    "isPrivate": false,
+    "technologies": [
+      "HTML"
+    ],
+    "category": "Other",
+    "year": 2024,
+    "repoId": 836992732,
+    "repoName": "Erick-Zam.github.io",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "Api",
+    "description": "Aplicación backend desarrollada en PHP, enfocada en la gestión de datos y servicios API.",
+    "githubUrl": "https://github.com/Erick-Zam/Api",
+    "isPrivate": true,
+    "technologies": [
+      "PHP"
+    ],
+    "category": "Backend",
+    "year": 2024,
+    "repoId": 815195684,
+    "repoName": "Api",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "AnteProyecto",
+    "description": "Aplicación backend desarrollada en PHP, enfocada en la gestión de datos y servicios API.",
+    "githubUrl": "https://github.com/Erick-Zam/AnteProyecto",
+    "isPrivate": true,
+    "technologies": [
+      "PHP"
+    ],
+    "category": "Backend",
+    "year": 2024,
+    "repoId": 795764962,
+    "repoName": "AnteProyecto",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "tj-irrigacion",
+    "description": "Proyecto de desarrollo web moderno utilizando ecosistema JavaScript.",
+    "githubUrl": "https://github.com/Erick-Zam/tj-irrigacion",
+    "isPrivate": true,
+    "technologies": [
+      "JavaScript"
+    ],
+    "category": "Web App",
+    "year": 2024,
+    "repoId": 772597241,
+    "repoName": "tj-irrigacion",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "Arduiraz",
+    "description": "Proyecto de desarrollo web moderno utilizando ecosistema JavaScript.",
+    "githubUrl": "https://github.com/lxndr-rl/Arduiraz",
+    "isPrivate": true,
+    "technologies": [
+      "JavaScript"
+    ],
+    "category": "Web App",
+    "year": 2024,
+    "repoId": 752012546,
+    "repoName": "Arduiraz",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "8sb",
+    "description": "Aplicación backend desarrollada en PHP, enfocada en la gestión de datos y servicios API.",
+    "githubUrl": "https://github.com/Erick-Zam/8sb",
+    "isPrivate": true,
+    "technologies": [
+      "PHP"
+    ],
+    "category": "Backend",
+    "year": 2024,
+    "repoId": 740128684,
+    "repoName": "8sb",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "UAE-Proyect",
+    "description": "Proyecto de la Universidad",
+    "githubUrl": "https://github.com/Erick-Zam/UAE-Proyect",
+    "isPrivate": true,
+    "technologies": [
+      "JavaScript"
+    ],
+    "category": "Web App",
+    "year": 2023,
+    "repoId": 683507927,
+    "repoName": "UAE-Proyect",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "vintecksas",
+    "description": "Aplicación backend desarrollada en PHP, enfocada en la gestión de datos y servicios API.",
+    "githubUrl": "https://github.com/Erick-Zam/vintecksas",
+    "isPrivate": true,
+    "technologies": [
+      "PHP"
+    ],
+    "category": "Backend",
+    "year": 2024,
+    "repoId": 741194319,
+    "repoName": "vintecksas",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "vinteck-sas",
+    "description": "Proyecto de desarrollo web moderno utilizando ecosistema JavaScript.",
+    "githubUrl": "https://github.com/Erick-Zam/vinteck-sas",
+    "isPrivate": true,
+    "technologies": [
+      "JavaScript"
+    ],
+    "category": "Web App",
+    "year": 2024,
+    "repoId": 740238929,
+    "repoName": "vinteck-sas",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "Proyect8sb",
+    "description": "Proyecto de desarrollo web moderno utilizando ecosistema JavaScript.",
+    "githubUrl": "https://github.com/JorgeProdri/Proyect8sb",
+    "isPrivate": false,
+    "technologies": [
+      "TypeScript"
+    ],
+    "category": "Web App",
+    "year": 2023,
+    "repoId": 737165808,
+    "repoName": "Proyect8sb",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "Sistema Domótico con Reconocimiento Gestual",
+    "description": "Sistema de domótica que utiliza visión por computadora para controlar dispositivos inteligentes mediante reconocimiento de gestos de mano. La aplicación captura gestos a través de la cámara web y los traduce en comandos para controlar luces, puertas y ventiladores conectados a un ESP32.",
+    "githubUrl": "https://github.com/Erick-Zam/Python-IOT",
+    "isPrivate": true,
+    "technologies": [
+      "Python",
+      "OpenCV",
+      "MediaPipe",
+      "ESP32",
+      "Relés",
+      "HTTP Requests",
+      "Computer Vision"
+    ],
+    "category": "IoT",
+    "year": 2024,
+    "repoId": 726968096,
+    "repoName": "Python-IOT",
+    "features": [
+      "Reconocimiento de gestos de mano en tiempo real",
+      "Control de múltiples dispositivos (luces, puertas, ventiladores)",
+      "Interfaz visual con feedback del estado de los dispositivos",
+      "Comunicación con microcontrolador ESP32 vía HTTP",
+      "Alternativa GUI con Tkinter para control manual",
+      "Detección de gestos específicos para diferentes comandos"
+    ],
+    "architecture": {
+      "components": [
+        {
+          "name": "Módulo de Visión por Computadora",
+          "description": "Utiliza OpenCV y MediaPipe para detectar y analizar gestos de mano",
+          "technologies": [
+            "Python",
+            "OpenCV",
+            "MediaPipe"
+          ],
+          "files": [
+            "juego_ppt.py"
+          ]
+        },
+        {
+          "name": "Interfaz de Control Alternativa",
+          "description": "Interfaz gráfica para control manual de dispositivos",
+          "technologies": [
+            "Python",
+            "Tkinter"
+          ],
+          "files": [
+            "Prueba.py"
+          ]
+        },
+        {
+          "name": "Interfaz Web Simple",
+          "description": "Página HTML básica para control de dispositivos desde navegador",
+          "technologies": [
+            "HTML"
+          ],
+          "files": [
+            "index_pc.html"
+          ]
+        },
+        {
+          "name": "Microcontrolador ESP32",
+          "description": "Firmware para ESP32 que recibe comandos HTTP y controla relés",
+          "technologies": [
+            "ESP32",
+            "Arduino",
+            "HTTP Server"
+          ],
+          "files": [
+            "N/A (código en el ESP32)"
+          ]
+        }
+      ]
+    },
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [
+      "Instalar dependencias: pip install opencv-python mediapipe numpy requests",
+      "Configurar ESP32 con firmware de servidor HTTP",
+      "Conectar relés a pines GPIO del ESP32",
+      "Conectar dispositivos a los relés",
+      "Ajustar dirección IP del ESP32 en juego_ppt.py y Prueba.py"
+    ],
+    "files": {
+      "juego_ppt.py": {
+        "description": "Componente principal que implementa la detección de gestos y control de dispositivos",
+        "features": [
+          "Captura de video desde cámara",
+          "Detección de manos con MediaPipe",
+          "Análisis de posiciones de dedos",
+          "Reconocimiento de gestos específicos",
+          "Comunicación HTTP con ESP32",
+          "Visualización del estado de dispositivos"
+        ],
+        "gestos": [
+          {
+            "nombre": "APAGAR_TODO",
+            "descripcion": "Puño cerrado (todos los dedos abajo)",
+            "accion": "Apaga todos los dispositivos",
+            "imagen": "1.jpg"
+          },
+          {
+            "nombre": "ENCENDER_FOCO",
+            "descripcion": "Solo el pulgar abajo, resto de dedos arriba",
+            "accion": "Enciende/apaga las luces",
+            "imagen": "2.jpg"
+          },
+          {
+            "nombre": "ABRIR_PUERTA",
+            "descripcion": "Pulgar e índice arriba, resto abajo",
+            "accion": "Abre/cierra la puerta",
+            "imagen": "3.jpg"
+          },
+          {
+            "nombre": "ENCENDER_VENTILADOR",
+            "descripcion": "Índice y medio arriba, resto abajo",
+            "accion": "Enciende/apaga el ventilador",
+            "imagen": "4.jpg"
+          }
+        ]
+      },
+      "Prueba.py": {
+        "description": "Interfaz gráfica alternativa para control manual de dispositivos",
+        "features": [
+          "Interfaz con botones para cada dispositivo",
+          "Comunicación HTTP con ESP32",
+          "Feedback visual del estado actual"
+        ]
+      },
+      "index_pc.html": {
+        "description": "Página web simple para control desde navegador",
+        "features": [
+          "Enlaces para encender/apagar cada dispositivo",
+          "Interfaz mínima accesible desde cualquier navegador"
+        ]
+      }
+    },
+    "hardware": [
+      {
+        "name": "ESP32",
+        "description": "Microcontrolador con WiFi que sirve como servidor y controla los relés",
+        "role": "Recibe comandos HTTP y controla dispositivos físicos"
+      },
+      {
+        "name": "Relés",
+        "description": "Módulos de relés para controlar dispositivos de alta potencia",
+        "role": "Actúan como interruptores para los dispositivos"
+      },
+      {
+        "name": "Cámara web",
+        "description": "Cámara para capturar gestos del usuario",
+        "role": "Captura imágenes para procesamiento"
+      },
+      {
+        "name": "Dispositivos controlados",
+        "description": "Luces, cerraduras eléctricas, ventiladores, etc.",
+        "role": "Dispositivos finales controlados por el sistema"
+      }
+    ],
+    "setup": {
+      "requirements": [
+        "Python 3.7+",
+        "OpenCV",
+        "MediaPipe",
+        "Requests",
+        "NumPy",
+        "ESP32 con firmware adecuado",
+        "Relés conectados al ESP32",
+        "Dispositivos eléctricos para control"
+      ],
+      "installation": [
+        "Instalar dependencias: pip install opencv-python mediapipe numpy requests",
+        "Configurar ESP32 con firmware de servidor HTTP",
+        "Conectar relés a pines GPIO del ESP32",
+        "Conectar dispositivos a los relés",
+        "Ajustar dirección IP del ESP32 en juego_ppt.py y Prueba.py"
+      ]
+    },
+    "usage": {
+      "steps": [
+        "Ejecutar juego_ppt.py para control por gestos",
+        "Alternativamente, ejecutar Prueba.py para control manual con GUI",
+        "O acceder a la interfaz web en la IP del ESP32",
+        "Realizar gestos frente a la cámara para controlar dispositivos",
+        "Ver feedback en pantalla para confirmar estados"
+      ]
+    },
+    "algorithm": {
+      "gestureRecognition": [
+        "Captura de frames de video con OpenCV",
+        "Detección de manos utilizando MediaPipe",
+        "Extracción de puntos clave (landmarks) de los dedos",
+        "Cálculo de ángulos y posiciones relativas de los dedos",
+        "Determinación de posición arriba/abajo de cada dedo",
+        "Comparación con patrones predefinidos para reconocer gestos",
+        "Ejecución de acciones correspondientes al gesto detectado"
+      ]
+    },
+    "imageUrl": null
+  },
+  {
+    "title": "Proyect-UAE",
+    "description": "Proyecto de desarrollo web moderno utilizando ecosistema JavaScript.",
+    "githubUrl": "https://github.com/Erick-Zam/Proyect-UAE",
+    "isPrivate": true,
+    "technologies": [
+      "JavaScript"
+    ],
+    "category": "Web App",
+    "year": 2023,
+    "repoId": 697852579,
+    "repoName": "Proyect-UAE",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  },
+  {
+    "title": "Macroproyecto",
+    "description": "Aplicación backend desarrollada en PHP, enfocada en la gestión de datos y servicios API.",
+    "githubUrl": "https://github.com/lxndr-rl/Macroproyecto",
+    "isPrivate": true,
+    "technologies": [
+      "PHP"
+    ],
+    "category": "Backend",
+    "year": 2023,
+    "repoId": 675935358,
+    "repoName": "Macroproyecto",
+    "features": [],
+    "architecture": {},
+    "userFlows": [],
+    "databaseSchema": {},
+    "securityFeatures": [],
+    "setupInstructions": [],
+    "files": {},
+    "hardware": [],
+    "setup": {},
+    "usage": {},
+    "algorithm": {},
+    "imageUrl": null
+  }
+]
