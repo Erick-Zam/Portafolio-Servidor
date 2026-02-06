@@ -9,19 +9,16 @@ import { json, urlencoded } from 'express';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
+  // CORS: Permitir primero
   app.enableCors({
-    origin: ['https://erickvillon.dev', 'https://www.erickvillon.dev', 'http://localhost:3000', 'https://backend.erickvillon.dev'],
-    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+    origin: true, // Refleja el origen de la petición (Permite todo dinámicamente)
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
     credentials: true,
   });
 
-  // Body Size Limit
-  app.use(json({ limit: '50mb' }));
-  app.use(urlencoded({ extended: true, limit: '50mb' }));
-
   // Security Headers
   app.use(helmet({
-    crossOriginResourcePolicy: { policy: "cross-origin" }, // Permite cargar imágenes desde otros dominios (frontend)
+    crossOriginResourcePolicy: false, // Desactiva bloqueo de recursos cruzados para imágenes
   }));
 
   // Rate Limiting
