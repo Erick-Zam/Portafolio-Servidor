@@ -215,15 +215,9 @@ export class DashboardController {
                     const service = this.docker.getService(targetServiceId);
                     const serviceInspect: any = await service.inspect();
 
-                    // --- DEBUG ESPÍA ---
                     console.log(`[SPY] Inspecting Service ${targetServiceId} for action ${action}`);
-                    console.log(`[SPY] Version Object:`, JSON.stringify(serviceInspect.Version));
-                    console.log(`[SPY] Full Inspect Keys:`, Object.keys(serviceInspect));
-                    // ------------------
 
-                    // Attempt precise extraction
                     const version = serviceInspect.Version?.Index;
-
                     if (!version) {
                         throw new Error(`MISSING VERSION INDEX. Found: ${JSON.stringify(serviceInspect.Version)}`);
                     }
@@ -240,7 +234,8 @@ export class DashboardController {
                         case 'stop':
                             if (spec.Mode?.Replicated) {
                                 spec.Mode.Replicated.Replicas = 0;
-                                await service.update({ version: parseInt(version) }, spec);
+                                // Fix: Merge version and spec into single object
+                                await service.update({ ...spec, version: parseInt(version) });
                                 await this.activityLogsService.log('SWARM_ACTION', `Stopped Service ${serviceName} (Scaled to 0)`, user, source);
                             } else {
                                 throw new Error("Cannot stop global service");
@@ -250,14 +245,16 @@ export class DashboardController {
                         case 'start':
                             if (spec.Mode?.Replicated) {
                                 spec.Mode.Replicated.Replicas = 1;
-                                await service.update({ version: parseInt(version) }, spec);
+                                // Fix: Merge version and spec
+                                await service.update({ ...spec, version: parseInt(version) });
                                 await this.activityLogsService.log('SWARM_ACTION', `Started Service ${serviceName}`, user, source);
                             }
                             break;
 
                         case 'restart':
                             spec.TaskTemplate.ForceUpdate = (spec.TaskTemplate.ForceUpdate || 0) + 1;
-                            await service.update({ version: parseInt(version) }, spec);
+                            // Fix: Merge version and spec
+                            await service.update({ ...spec, version: parseInt(version) });
                             await this.activityLogsService.log('SWARM_ACTION', `Restarted Service ${serviceName}`, user, source);
                             break;
                     }
@@ -265,9 +262,6 @@ export class DashboardController {
 
                 } catch (serviceError) {
                     console.log(`[ContainerAction] CRITICAL ERROR on Service ${targetServiceId}: ${serviceError.message}`);
-
-                    // If it was a critical Swarm logic failure, DO NOT fallback to container kill to prevent Zombie loop.
-                    // Just throw the error so we can see the logs properly.
                     throw new Error(`Swarm Error: ${serviceError.message}`);
                 }
 
