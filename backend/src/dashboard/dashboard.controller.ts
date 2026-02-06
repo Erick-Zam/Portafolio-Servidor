@@ -215,11 +215,9 @@ export class DashboardController {
                     const service = this.docker.getService(targetServiceId);
                     const serviceInspect: any = await service.inspect();
 
-                    console.log(`[SPY] Inspecting Service ${targetServiceId} for action ${action}`);
-
                     const version = serviceInspect.Version?.Index;
                     if (!version) {
-                        throw new Error(`MISSING VERSION INDEX. Found: ${JSON.stringify(serviceInspect.Version)}`);
+                        throw new Error(`MISSING VERSION INDEX.`);
                     }
 
                     const spec = serviceInspect.Spec;
@@ -234,7 +232,6 @@ export class DashboardController {
                         case 'stop':
                             if (spec.Mode?.Replicated) {
                                 spec.Mode.Replicated.Replicas = 0;
-                                // Fix: Merge version and spec into single object
                                 await service.update({ ...spec, version: parseInt(version) });
                                 await this.activityLogsService.log('SWARM_ACTION', `Stopped Service ${serviceName} (Scaled to 0)`, user, source);
                             } else {
@@ -245,7 +242,6 @@ export class DashboardController {
                         case 'start':
                             if (spec.Mode?.Replicated) {
                                 spec.Mode.Replicated.Replicas = 1;
-                                // Fix: Merge version and spec
                                 await service.update({ ...spec, version: parseInt(version) });
                                 await this.activityLogsService.log('SWARM_ACTION', `Started Service ${serviceName}`, user, source);
                             }
@@ -253,7 +249,6 @@ export class DashboardController {
 
                         case 'restart':
                             spec.TaskTemplate.ForceUpdate = (spec.TaskTemplate.ForceUpdate || 0) + 1;
-                            // Fix: Merge version and spec
                             await service.update({ ...spec, version: parseInt(version) });
                             await this.activityLogsService.log('SWARM_ACTION', `Restarted Service ${serviceName}`, user, source);
                             break;
@@ -261,7 +256,7 @@ export class DashboardController {
                     return { success: true, mode: 'swarm', service: serviceName };
 
                 } catch (serviceError) {
-                    console.log(`[ContainerAction] CRITICAL ERROR on Service ${targetServiceId}: ${serviceError.message}`);
+                    // If critical Swarm error, do not fallback to container kill to prevent Zombie loop.
                     throw new Error(`Swarm Error: ${serviceError.message}`);
                 }
 
@@ -281,43 +276,6 @@ export class DashboardController {
         } catch (e) {
             console.error(e);
             throw new Error(`Failed to execute ${action}: ${e.message}`);
-        }
-    }
-
-    @Get('debug-swarm')
-    async debugSwarm() {
-        try {
-            const info = await this.docker.info();
-            const swarmStatus = info.Swarm;
-
-            let services: any[] = [];
-            let servicesError = null;
-            try {
-                services = await this.docker.listServices();
-            } catch (e) {
-                servicesError = e.message;
-            }
-
-            const containers = await this.docker.listContainers({ all: false, limit: 1 });
-            let containerInspect: any = null;
-            if (containers.length > 0) {
-                const container = this.docker.getContainer(containers[0].Id);
-                containerInspect = await container.inspect();
-            }
-
-            return {
-                swarm: swarmStatus,
-                isManager: swarmStatus?.ControlAvailable,
-                servicesCount: services.length,
-                servicesError,
-                sampleContainer: {
-                    id: containers[0]?.Id,
-                    labels: containerInspect?.Config?.Labels || {},
-                    rootLabels: (containerInspect as any)?.Labels || {}
-                }
-            };
-        } catch (e) {
-            return { error: e.message };
         }
     }
 
