@@ -27,6 +27,6 @@ async function bootstrap() {
   const port = configService.get('PORT') || 3000;
 
   console.log(`Application is running on port: ${port}`);
-  await app.listen(port);
+  await app.listen(port, '0.0.0.0');
 }
 bootstrap();
