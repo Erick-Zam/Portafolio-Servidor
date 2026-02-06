@@ -127,32 +127,75 @@ export class DashboardController {
                 services = await this.docker.listServices();
             } catch (e) { }
 
-            const result: any[] = containers.map((c: any) => {
+            const result: any[] = [];
+
+            // 1. Map running containers first
+            const containerMap = new Map<string, any[]>();
+            containers.forEach((c: any) => {
                 const labels = c.Labels || {};
                 const serviceId = labels['com.docker.swarm.service.id'];
-                return {
-                    id: c.Id.substring(0, 12),
-                    name: c.Names[0].replace(/^\//, ''),
-                    status: c.Status,
-                    state: c.State,
-                    serviceId: serviceId
-                };
+
+                // Keep standalone containers OR running swarm containers
+                // Filter out 'exited' Swarm containers (ghosts)
+                if ((!serviceId) || (serviceId && c.State === 'running')) {
+                    const item = {
+                        id: c.Id.substring(0, 12),
+                        name: c.Names[0].replace(/^\//, ''),
+                        status: c.Status,
+                        state: c.State,
+                        serviceId: serviceId
+                    };
+                    result.push(item);
+
+                    if (serviceId) {
+                        if (!containerMap.has(serviceId)) containerMap.set(serviceId, []);
+                        containerMap.get(serviceId).push(item);
+                    }
+                }
             });
 
+            // 2. Add Services logic to fill gaps
             for (const service of services) {
                 const spec = service.Spec;
                 const mode = spec.Mode;
                 const replicas = mode?.Replicated?.Replicas;
+                const serviceId = service.ID;
 
+                // Case A: Service is STOPPED (0 replicas) -> Show as Paused Service
                 if (replicas === 0) {
-                    const existingContainer = result.find(c => c.serviceId === service.ID);
-                    if (!existingContainer) {
+                    // Check if we already have it (unlikely if filtered above, but safety first)
+                    const existing = result.find(c => c.serviceId === serviceId);
+                    if (!existing) {
                         result.push({
-                            id: service.ID,
+                            id: serviceId,
                             name: spec.Name,
                             status: 'Service Paused (0 Replicas)',
                             state: 'exited',
-                            serviceId: service.ID,
+                            serviceId: serviceId,
+                            isService: true
+                        });
+                    }
+                }
+                // Case B: Should be running but NO running container found (Crash loop / Starting)
+                else if (replicas > 0 && (!containerMap.has(serviceId) || containerMap.get(serviceId).length === 0)) {
+                    // Find the most recent container even if exited, to show error state
+                    const stalledContainer = containers.find((c: any) => c.Labels?.['com.docker.swarm.service.id'] === serviceId);
+                    if (stalledContainer) {
+                        result.push({
+                            id: stalledContainer.Id.substring(0, 12),
+                            name: stalledContainer.Names[0].replace(/^\//, ''),
+                            status: 'Failing / Starting...',
+                            state: stalledContainer.State,
+                            serviceId: serviceId
+                        });
+                    } else {
+                        // Service exists but no container at all yet
+                        result.push({
+                            id: serviceId,
+                            name: spec.Name,
+                            status: 'Pending allocation...',
+                            state: 'created',
+                            serviceId: serviceId,
                             isService: true
                         });
                     }
