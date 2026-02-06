@@ -2,10 +2,10 @@ FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-COPY package*.json ./
-RUN npm ci
+COPY erick-zam/package*.json ./
+RUN npm install
 
-COPY . .
+COPY erick-zam/ .
 
 # Disable Next.js telemetry
 ENV NEXT_TELEMETRY_DISABLED 1
