@@ -128,7 +128,6 @@ export class DashboardController {
             } catch (e) { }
 
             const result: any[] = containers.map((c: any) => {
-                // Robust label access
                 const labels = c.Labels || {};
                 const serviceId = labels['com.docker.swarm.service.id'];
                 return {
@@ -145,7 +144,6 @@ export class DashboardController {
                 const mode = spec.Mode;
                 const replicas = mode?.Replicated?.Replicas;
 
-                // Services with 0 replicas (Stopped)
                 if (replicas === 0) {
                     const existingContainer = result.find(c => c.serviceId === service.ID);
                     if (!existingContainer) {
@@ -207,26 +205,23 @@ export class DashboardController {
             try {
                 const info = await container.inspect();
                 targetContainer = container;
-
-                // Robust Label Detection
-                // Some docker versions return labels in Config, others in root
                 const labels = info.Config?.Labels || (info as any).Labels || {};
                 debugLabels = labels;
                 targetServiceId = labels['com.docker.swarm.service.id'] || null;
-
-                console.log(`[ContainerAction] ID: ${id} | Found Service ID: ${targetServiceId} | Labels keys: ${Object.keys(labels)}`);
-
+                console.log(`[ContainerAction] ID: ${id} | Found Service ID: ${targetServiceId}`);
             } catch (e) {
-                // Not a container, maybe a Service ID passed directly
                 targetServiceId = id;
             }
 
-            // 1. SWARM MODE
             if (targetServiceId) {
                 try {
                     const service = this.docker.getService(targetServiceId);
                     const serviceInspect = await service.inspect();
-                    const version = parseInt(serviceInspect.Version.Index);
+
+                    // Fixed Version Extraction
+                    const version = serviceInspect.Version?.Index;
+                    if (!version) throw new Error("Could not fetch Service Version (Optimistic Locking)");
+
                     const spec = serviceInspect.Spec;
                     const serviceName = spec.Name;
 
@@ -239,7 +234,7 @@ export class DashboardController {
                         case 'stop':
                             if (spec.Mode?.Replicated) {
                                 spec.Mode.Replicated.Replicas = 0;
-                                await service.update({ version }, spec);
+                                await service.update({ version: parseInt(version) }, spec);
                                 await this.activityLogsService.log('SWARM_ACTION', `Stopped Service ${serviceName} (Scaled to 0)`, user, source);
                             } else {
                                 throw new Error("Cannot stop global service");
@@ -249,15 +244,14 @@ export class DashboardController {
                         case 'start':
                             if (spec.Mode?.Replicated) {
                                 spec.Mode.Replicated.Replicas = 1;
-                                await service.update({ version }, spec);
+                                await service.update({ version: parseInt(version) }, spec);
                                 await this.activityLogsService.log('SWARM_ACTION', `Started Service ${serviceName}`, user, source);
                             }
                             break;
 
                         case 'restart':
-                            // Force Update
                             spec.TaskTemplate.ForceUpdate = (spec.TaskTemplate.ForceUpdate || 0) + 1;
-                            await service.update({ version }, spec);
+                            await service.update({ version: parseInt(version) }, spec);
                             await this.activityLogsService.log('SWARM_ACTION', `Restarted Service ${serviceName}`, user, source);
                             break;
                     }
@@ -265,7 +259,6 @@ export class DashboardController {
 
                 } catch (serviceError) {
                     console.log(`[ContainerAction] Failed to act on Service ID ${targetServiceId}: ${serviceError.message}`);
-                    // If assumption that ID was Service ID fails, try regular fallback if we had a valid container
                     if (targetContainer) {
                         switch (action) {
                             case 'start': await targetContainer.start(); break;
@@ -278,9 +271,7 @@ export class DashboardController {
                     throw new Error(`Target ${id} not found as Container or Service.`);
                 }
 
-            }
-            // 2. STANDARD CONTAINER MODE
-            else if (targetContainer) {
+            } else if (targetContainer) {
                 switch (action) {
                     case 'start': await targetContainer.start(); break;
                     case 'stop': await targetContainer.stop(); break;
