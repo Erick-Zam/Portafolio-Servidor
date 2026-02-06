@@ -198,7 +198,6 @@ export class DashboardController {
         try {
             let targetServiceId: string | null = null;
             let targetContainer: Docker.Container | null = null;
-            let debugLabels = {};
 
             // Try Container First
             const container = this.docker.getContainer(id);
@@ -206,9 +205,7 @@ export class DashboardController {
                 const info = await container.inspect();
                 targetContainer = container;
                 const labels = info.Config?.Labels || (info as any).Labels || {};
-                debugLabels = labels;
                 targetServiceId = labels['com.docker.swarm.service.id'] || null;
-                console.log(`[ContainerAction] ID: ${id} | Found Service ID: ${targetServiceId}`);
             } catch (e) {
                 targetServiceId = id;
             }
@@ -216,11 +213,20 @@ export class DashboardController {
             if (targetServiceId) {
                 try {
                     const service = this.docker.getService(targetServiceId);
-                    const serviceInspect = await service.inspect();
+                    const serviceInspect: any = await service.inspect();
 
-                    // Fixed Version Extraction
+                    // --- DEBUG ESPÍA ---
+                    console.log(`[SPY] Inspecting Service ${targetServiceId} for action ${action}`);
+                    console.log(`[SPY] Version Object:`, JSON.stringify(serviceInspect.Version));
+                    console.log(`[SPY] Full Inspect Keys:`, Object.keys(serviceInspect));
+                    // ------------------
+
+                    // Attempt precise extraction
                     const version = serviceInspect.Version?.Index;
-                    if (!version) throw new Error("Could not fetch Service Version (Optimistic Locking)");
+
+                    if (!version) {
+                        throw new Error(`MISSING VERSION INDEX. Found: ${JSON.stringify(serviceInspect.Version)}`);
+                    }
 
                     const spec = serviceInspect.Spec;
                     const serviceName = spec.Name;
@@ -255,20 +261,14 @@ export class DashboardController {
                             await this.activityLogsService.log('SWARM_ACTION', `Restarted Service ${serviceName}`, user, source);
                             break;
                     }
-                    return { success: true, mode: 'swarm', service: serviceName, debug: debugLabels };
+                    return { success: true, mode: 'swarm', service: serviceName };
 
                 } catch (serviceError) {
-                    console.log(`[ContainerAction] Failed to act on Service ID ${targetServiceId}: ${serviceError.message}`);
-                    if (targetContainer) {
-                        switch (action) {
-                            case 'start': await targetContainer.start(); break;
-                            case 'stop': await targetContainer.stop(); break;
-                            case 'restart': await targetContainer.restart(); break;
-                            case 'delete': await targetContainer.remove({ force: true }); break;
-                        }
-                        return { success: true, mode: 'container_fallback' };
-                    }
-                    throw new Error(`Target ${id} not found as Container or Service.`);
+                    console.log(`[ContainerAction] CRITICAL ERROR on Service ${targetServiceId}: ${serviceError.message}`);
+
+                    // If it was a critical Swarm logic failure, DO NOT fallback to container kill to prevent Zombie loop.
+                    // Just throw the error so we can see the logs properly.
+                    throw new Error(`Swarm Error: ${serviceError.message}`);
                 }
 
             } else if (targetContainer) {
