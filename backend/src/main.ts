@@ -2,33 +2,21 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ConfigService } from '@nestjs/config';
 import { ValidationPipe } from '@nestjs/common';
-import helmet from 'helmet';
-import rateLimit from 'express-rate-limit';
 import { json, urlencoded } from 'express';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  // CORS: Permitir primero
+  // CORS Simplificado y Permisivo para Producción
   app.enableCors({
-    origin: true, // Refleja el origen de la petición (Permite todo dinámicamente)
+    origin: true,
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
     credentials: true,
   });
 
-  // Security Headers
-  app.use(helmet({
-    crossOriginResourcePolicy: false, // Desactiva bloqueo de recursos cruzados para imágenes
-  }));
-
-  // Rate Limiting
-  app.use(
-    rateLimit({
-      windowMs: 15 * 60 * 1000, // 15 minutos
-      max: 3000, // Aumentado para permitir polling del dashboard (aprox 3 req/seg)
-      message: 'Too many requests from this IP, please try again after 15 minutes',
-    }),
-  );
+  // Body Size Limit
+  app.use(json({ limit: '50mb' }));
+  app.use(urlencoded({ extended: true, limit: '50mb' }));
 
   app.useGlobalPipes(new ValidationPipe({
     whitelist: true,
@@ -37,6 +25,8 @@ async function bootstrap() {
 
   const configService = app.get(ConfigService);
   const port = configService.get('PORT') || 3000;
+
+  console.log(`Application is running on port: ${port}`);
   await app.listen(port);
 }
 bootstrap();
