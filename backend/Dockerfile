@@ -9,16 +9,19 @@ COPY . .
 
 RUN npm run build
 
-FROM node:20-alpine
+FROM node:20-alpine AS runner
 
 WORKDIR /app
 
-COPY package*.json ./
+# Copiamos desde el builder para asegurar que tenemos package.json y el lockfile generado
+COPY --from=builder /app/package*.json ./
+
+# Instalamos solo dependencias de produccion usando lo que ya generamos
 RUN npm install --omit=dev
 
 COPY --from=builder /app/dist ./dist
 
-# Start the application
-CMD ["npm", "run", "start:prod"]
+# Exponer el puerto configurado
+EXPOSE 3000
 
-EXPOSE 3001
+CMD ["node", "dist/main"]
