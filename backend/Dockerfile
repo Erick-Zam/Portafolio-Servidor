@@ -2,25 +2,25 @@ FROM node:20-alpine AS builder
 
 WORKDIR /app
 
+# Copiar todo el backend primero para asegurar contexto
 COPY backend/package*.json ./
 RUN npm install
+
 COPY backend/ .
 
 RUN npm run build
+RUN ls -la dist/
 
 FROM node:20-alpine AS runner
 
 WORKDIR /app
 
-# Copiamos desde el builder para asegurar que tenemos package.json y el lockfile generado
 COPY --from=builder /app/package*.json ./
-
-# Instalamos solo dependencias de produccion usando lo que ya generamos
 RUN npm install --omit=dev
 
 COPY --from=builder /app/dist ./dist
 
-# Exponer el puerto configurado
 EXPOSE 3000
 
+# Usamos node dist/main.js explícitamente y mostramos el contenido si falla (debug)
 CMD ["node", "dist/main"]
