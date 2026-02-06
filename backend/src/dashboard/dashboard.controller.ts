@@ -120,19 +120,17 @@ export class DashboardController {
     @Get('containers')
     async getContainers() {
         try {
-            // 1. Get Live Containers
             const containers = await this.docker.listContainers({ all: true });
 
-            // 2. Get Swarm Services
             let services: any[] = [];
             try {
                 services = await this.docker.listServices();
-            } catch (e) {
-                // Swarm might not be active, ignore
-            }
+            } catch (e) { }
 
-            const result: any[] = containers.map(c => {
-                const serviceId = c.Labels?.['com.docker.swarm.service.id'];
+            const result: any[] = containers.map((c: any) => {
+                // Robust label access
+                const labels = c.Labels || {};
+                const serviceId = labels['com.docker.swarm.service.id'];
                 return {
                     id: c.Id.substring(0, 12),
                     name: c.Names[0].replace(/^\//, ''),
@@ -142,15 +140,14 @@ export class DashboardController {
                 };
             });
 
-            // 3. Find "Stopped" Services (0 Replicas)
             for (const service of services) {
                 const spec = service.Spec;
                 const mode = spec.Mode;
                 const replicas = mode?.Replicated?.Replicas;
 
+                // Services with 0 replicas (Stopped)
                 if (replicas === 0) {
                     const existingContainer = result.find(c => c.serviceId === service.ID);
-
                     if (!existingContainer) {
                         result.push({
                             id: service.ID,
@@ -203,19 +200,29 @@ export class DashboardController {
         try {
             let targetServiceId: string | null = null;
             let targetContainer: Docker.Container | null = null;
+            let debugLabels = {};
 
             // Try Container First
             const container = this.docker.getContainer(id);
             try {
                 const info = await container.inspect();
                 targetContainer = container;
-                targetServiceId = info.Config?.Labels?.['com.docker.swarm.service.id'] || null;
+
+                // Robust Label Detection
+                // Some docker versions return labels in Config, others in root
+                const labels = info.Config?.Labels || (info as any).Labels || {};
+                debugLabels = labels;
+                targetServiceId = labels['com.docker.swarm.service.id'] || null;
+
+                console.log(`[ContainerAction] ID: ${id} | Found Service ID: ${targetServiceId} | Labels keys: ${Object.keys(labels)}`);
+
             } catch (e) {
-                targetServiceId = id; // Assume ID passed IS the Service ID
+                // Not a container, maybe a Service ID passed directly
+                targetServiceId = id;
             }
 
+            // 1. SWARM MODE
             if (targetServiceId) {
-                // --- SWARM ACTION ---
                 try {
                     const service = this.docker.getService(targetServiceId);
                     const serviceInspect = await service.inspect();
@@ -233,7 +240,7 @@ export class DashboardController {
                             if (spec.Mode?.Replicated) {
                                 spec.Mode.Replicated.Replicas = 0;
                                 await service.update({ version }, spec);
-                                await this.activityLogsService.log('SWARM_ACTION', `Stopped Service ${serviceName}`, user, source);
+                                await this.activityLogsService.log('SWARM_ACTION', `Stopped Service ${serviceName} (Scaled to 0)`, user, source);
                             } else {
                                 throw new Error("Cannot stop global service");
                             }
@@ -248,15 +255,17 @@ export class DashboardController {
                             break;
 
                         case 'restart':
+                            // Force Update
                             spec.TaskTemplate.ForceUpdate = (spec.TaskTemplate.ForceUpdate || 0) + 1;
                             await service.update({ version }, spec);
                             await this.activityLogsService.log('SWARM_ACTION', `Restarted Service ${serviceName}`, user, source);
                             break;
                     }
-                    return { success: true, mode: 'swarm' };
+                    return { success: true, mode: 'swarm', service: serviceName, debug: debugLabels };
 
                 } catch (serviceError) {
-                    // Fallback check: if we found a container but failed to act on service (rare), try plain container action
+                    console.log(`[ContainerAction] Failed to act on Service ID ${targetServiceId}: ${serviceError.message}`);
+                    // If assumption that ID was Service ID fails, try regular fallback if we had a valid container
                     if (targetContainer) {
                         switch (action) {
                             case 'start': await targetContainer.start(); break;
@@ -269,8 +278,9 @@ export class DashboardController {
                     throw new Error(`Target ${id} not found as Container or Service.`);
                 }
 
-            } else if (targetContainer) {
-                // --- STANDARD CONTAINER ACTION ---
+            }
+            // 2. STANDARD CONTAINER MODE
+            else if (targetContainer) {
                 switch (action) {
                     case 'start': await targetContainer.start(); break;
                     case 'stop': await targetContainer.stop(); break;
