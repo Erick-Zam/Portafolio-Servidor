@@ -299,6 +299,43 @@ export class DashboardController {
         }
     }
 
+    @Get('debug-swarm')
+    async debugSwarm() {
+        try {
+            const info = await this.docker.info();
+            const swarmStatus = info.Swarm;
+
+            let services: any[] = [];
+            let servicesError = null;
+            try {
+                services = await this.docker.listServices();
+            } catch (e) {
+                servicesError = e.message;
+            }
+
+            const containers = await this.docker.listContainers({ all: false, limit: 1 });
+            let containerInspect: any = null;
+            if (containers.length > 0) {
+                const container = this.docker.getContainer(containers[0].Id);
+                containerInspect = await container.inspect();
+            }
+
+            return {
+                swarm: swarmStatus,
+                isManager: swarmStatus?.ControlAvailable,
+                servicesCount: services.length,
+                servicesError,
+                sampleContainer: {
+                    id: containers[0]?.Id,
+                    labels: containerInspect?.Config?.Labels || {},
+                    rootLabels: (containerInspect as any)?.Labels || {}
+                }
+            };
+        } catch (e) {
+            return { error: e.message };
+        }
+    }
+
     @Get('pm2') getPm2Processes() { return []; }
     @Get('pm2/:id/logs') getPm2Logs() { return { logs: "PM2 not supported" }; }
     @Post('pm2/:id/:action') pm2Action() { throw new Error("PM2 not supported"); }
