@@ -149,7 +149,7 @@ export class DashboardController {
 
                     if (serviceId) {
                         if (!containerMap.has(serviceId)) containerMap.set(serviceId, []);
-                        containerMap.get(serviceId).push(item);
+                        containerMap.get(serviceId)?.push(item);
                     }
                 }
             });
@@ -177,7 +177,7 @@ export class DashboardController {
                     }
                 }
                 // Case B: Should be running but NO running container found (Crash loop / Starting)
-                else if (replicas > 0 && (!containerMap.has(serviceId) || containerMap.get(serviceId).length === 0)) {
+                else if (replicas > 0 && (!containerMap.has(serviceId) || containerMap.get(serviceId)?.length === 0)) {
                     // Find the most recent container even if exited, to show error state
                     const stalledContainer = containers.find((c: any) => c.Labels?.['com.docker.swarm.service.id'] === serviceId);
                     if (stalledContainer) {
