@@ -4,12 +4,12 @@
 # Script de Restauración Automática MongoDB
 # ==========================================
 
-# 1. Identificar automáticamente el nuevo contenedor de Mongo creado por Dokploy
-# Busca un contenedor que tenga "mongo" en el nombre y NO sea el "dokploy-mongo" interno
-CONTAINER_ID=$(docker ps --format "{{.Names}}" | grep -i "mongo" | grep -v "dokploy" | head -n 1)
+# 1. Identificar automáticamente el nuevo contenedor de Mongo creado por Dokploy by Image
+# Busca un contenedor corriendo cuya IMAGEN contenga "mongo"
+CONTAINER_ID=$(docker ps --format "{{.ID}} {{.Image}}" | grep "mongo" | awk '{print $1}' | head -n 1)
 
 if [ -z "$CONTAINER_ID" ]; then
-    echo "❌ No se encontró el contenedor de Mongo de tu aplicación."
+    echo "❌ No se encontró ningún contenedor corriendo con la imagen de Mongo."
     echo "   Asegúrate de haber creado el servicio en Dokploy."
     exit 1
 fi
