@@ -10,7 +10,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   app.enableCors({
-    origin: ['https://test.erickvillon.dev', 'http://localhost:3000', 'https://erickvillon.dev', 'http://165.227.10.239'],
+    origin: ['https://erickvillon.dev', 'https://www.erickvillon.dev', 'http://localhost:3000', 'https://backend.erickvillon.dev'],
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
     credentials: true,
   });
