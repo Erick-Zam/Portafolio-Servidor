@@ -3,7 +3,7 @@ import * as os from 'os';
 import { exec } from 'child_process';
 import { promisify } from 'util';
 import axios from 'axios';
-import * as Docker from 'dockerode';
+import Docker from 'dockerode';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { ActivityLogsService } from '../activity-logs/activity-logs.service';
 import { DashboardService } from './dashboard.service';
