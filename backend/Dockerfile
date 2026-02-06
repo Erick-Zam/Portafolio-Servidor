@@ -6,30 +6,27 @@ WORKDIR /app
 COPY backend/package*.json ./
 RUN npm install
 
-# Copiamos el resto del código fuente del backend explícitamente
+# Copiamos el código fuente
 COPY backend/ .
 
-# Verificamos qué se ha copiado (para log de build)
-RUN ls -la
-
-# Construimos la app
+# Build
 RUN npm run build
 
-# Verificamos dónde quedó el build
+# (Debug) Verificar estructura
 RUN ls -la dist/
 
 FROM node:20-alpine AS runner
 
 WORKDIR /app
 
-# Copiamos dependencias de producción
+# Dependencias prod
 COPY --from=builder /app/package*.json ./
 RUN npm install --omit=dev
 
-# Copiamos el build
+# Copiamos dist (OJO: Copiamos todo el dist para mantener estructura)
 COPY --from=builder /app/dist ./dist
 
 EXPOSE 3000
 
-# Script de arranque robusto: muestra archivos si falla
-CMD ["sh", "-c", "if [ -f dist/main.js ]; then node dist/main.js; else echo 'NO ENCUENTRO dist/main.js'; echo 'Contenido de dist:'; ls -R dist/; exit 1; fi"]
+# Ruta corregida: dist/src/main
+CMD ["node", "dist/src/main"]
