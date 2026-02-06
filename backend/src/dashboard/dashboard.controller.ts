@@ -124,18 +124,15 @@ export class DashboardController {
             const containers = await this.docker.listContainers({ all: true });
 
             // 2. Get Swarm Services
-            let services = [];
+            let services: any[] = [];
             try {
                 services = await this.docker.listServices();
             } catch (e) {
                 // Swarm might not be active, ignore
             }
 
-            const result = containers.map(c => {
-                // Try to find if this container belongs to a service
+            const result: any[] = containers.map(c => {
                 const serviceId = c.Labels?.['com.docker.swarm.service.id'];
-                // Hide old exited containers if they belong to a service that is currently running elsewhere?
-                // For now, simple list.
                 return {
                     id: c.Id.substring(0, 12),
                     name: c.Names[0].replace(/^\//, ''),
@@ -145,27 +142,23 @@ export class DashboardController {
                 };
             });
 
-            // 3. Find "Stopped" Services (0 Replicas) that have NO containers
-            // We serve them as "Virtual Containers" so they appear in the UI as Stopped
+            // 3. Find "Stopped" Services (0 Replicas)
             for (const service of services) {
                 const spec = service.Spec;
                 const mode = spec.Mode;
                 const replicas = mode?.Replicated?.Replicas;
 
-                // Only care about Replicated services with 0 replicas
                 if (replicas === 0) {
-                    // Check if we already have a container for this service in the list?
-                    // Usually if replicas=0, there are no containers.
                     const existingContainer = result.find(c => c.serviceId === service.ID);
 
                     if (!existingContainer) {
                         result.push({
-                            id: service.ID, // Use Service ID as the ID for actions
+                            id: service.ID,
                             name: spec.Name,
                             status: 'Service Paused (0 Replicas)',
-                            state: 'exited', // Will appear red/stopped in UI
+                            state: 'exited',
                             serviceId: service.ID,
-                            isService: true // Internal flag
+                            isService: true
                         });
                     }
                 }
@@ -184,19 +177,13 @@ export class DashboardController {
         if (!/^[a-zA-Z0-9][a-zA-Z0-9_.-]+$/.test(id)) return { logs: "Invalid ID" };
 
         try {
-            // Try as Container
             const container = this.docker.getContainer(id);
-            // Check if exists really, otherwise it might throw on logs()
             try {
                 await container.inspect();
                 const logsBuffer = await container.logs({ follow: false, stdout: true, stderr: true, tail: 100, timestamps: false });
                 return { logs: logsBuffer.toString('utf8') };
             } catch (e) {
-                // If container not found, maybe it's a Stopped Service (ID = ServiceID)
-                // Services don't support simple 'docker logs service_id' easily remotely without tasks.
-                // If it's stopped, there are no logs to show usually (or we'd need to fetch archived tasks).
-                // For simplicity:
-                return { logs: "Service is stopped. No live logs available." };
+                return { logs: "Service is stopped or container not found. No live logs available." };
             }
         } catch (e) {
             return { logs: `Error: ${e.message}` };
@@ -214,23 +201,16 @@ export class DashboardController {
         const user = body?.user || 'Admin';
 
         try {
-            // Strategy: 
-            // 1. Try to find a Container with this ID.
-            // 2. If valid Container -> Check if Swarm Managed -> Act on Service
-            // 3. If NO Container -> Try to find Service with this ID -> Act on Service
-
-            let targetServiceId = null;
-            let targetContainer = null;
+            let targetServiceId: string | null = null;
+            let targetContainer: Docker.Container | null = null;
 
             // Try Container First
             const container = this.docker.getContainer(id);
             try {
                 const info = await container.inspect();
                 targetContainer = container;
-                // It is a container, is it swarm managed?
-                targetServiceId = info.Config?.Labels?.['com.docker.swarm.service.id'];
+                targetServiceId = info.Config?.Labels?.['com.docker.swarm.service.id'] || null;
             } catch (e) {
-                // Not a container (maybe it's a Service ID from our "Virtual Container" list)
                 targetServiceId = id; // Assume ID passed IS the Service ID
             }
 
@@ -238,7 +218,7 @@ export class DashboardController {
                 // --- SWARM ACTION ---
                 try {
                     const service = this.docker.getService(targetServiceId);
-                    const serviceInspect = await service.inspect(); // Verify it exists
+                    const serviceInspect = await service.inspect();
                     const version = parseInt(serviceInspect.Version.Index);
                     const spec = serviceInspect.Spec;
                     const serviceName = spec.Name;
@@ -276,7 +256,16 @@ export class DashboardController {
                     return { success: true, mode: 'swarm' };
 
                 } catch (serviceError) {
-                    // If assumption that ID was Service ID fails
+                    // Fallback check: if we found a container but failed to act on service (rare), try plain container action
+                    if (targetContainer) {
+                        switch (action) {
+                            case 'start': await targetContainer.start(); break;
+                            case 'stop': await targetContainer.stop(); break;
+                            case 'restart': await targetContainer.restart(); break;
+                            case 'delete': await targetContainer.remove({ force: true }); break;
+                        }
+                        return { success: true, mode: 'container_fallback' };
+                    }
                     throw new Error(`Target ${id} not found as Container or Service.`);
                 }
 
