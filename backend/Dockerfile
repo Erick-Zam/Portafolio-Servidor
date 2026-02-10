@@ -26,6 +26,7 @@ RUN npm install --omit=dev
 # Copiamos dist (OJO: Copiamos todo el dist para mantener estructura)
 COPY --from=builder /app/dist ./dist
 
+ENV PORT=3000
 EXPOSE 3000
 
 # Ruta corregida: dist/src/main
