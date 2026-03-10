@@ -53,6 +53,12 @@ export class ProjectsController {
       } catch (e) { }
     }
 
+    if (createProjectDto.architecture && typeof createProjectDto.architecture === 'string') {
+      try {
+        createProjectDto.architecture = JSON.parse(createProjectDto.architecture);
+      } catch (e) { }
+    }
+
     return this.projectsService.create({
       ...createProjectDto,
       imageUrl,
@@ -120,6 +126,12 @@ export class ProjectsController {
     if (updateProjectDto.features && typeof updateProjectDto.features === 'string') {
       try {
         updateProjectDto.features = JSON.parse(updateProjectDto.features);
+      } catch (e) { }
+    }
+
+    if (updateProjectDto.architecture && typeof updateProjectDto.architecture === 'string') {
+      try {
+        updateProjectDto.architecture = JSON.parse(updateProjectDto.architecture);
       } catch (e) { }
     }
 
