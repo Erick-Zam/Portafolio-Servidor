@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, Server, Database, Code, Cpu, Terminal, Layers, Globe, Github, Calendar, Tag, Maximize2, X } from "lucide-react";
+import { ArrowLeft, Server, Database, Code, Cpu, Terminal, Layers, Globe, Github, Calendar, Tag, Maximize2, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 
@@ -13,6 +13,8 @@ export default function ProjectDetailsPage() {
     const [loading, setLoading] = useState(true);
     const [selectedImage, setSelectedImage] = useState(null);
     const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 
     useEffect(() => {
         if (id) {
@@ -32,8 +34,25 @@ export default function ProjectDetailsPage() {
     if (loading) return <div className="h-screen flex items-center justify-center"><div className="w-8 h-8 border-t-2 border-primary rounded-full animate-spin"></div></div>;
     if (!project) return null;
 
-    const allImages = [project.imageUrl, ...(project.gallery || [])].filter(Boolean);
+    const getFullUrl = (path) => {
+        if (!path) return '';
+        if (path.startsWith('http')) return path;
+        return `${apiUrl}${path.startsWith('/') ? '' : '/'}${path}`;
+    };
+
+    const allImages = [project.imageUrl, ...(project.gallery || [])].filter(Boolean).map(getFullUrl);
     const activeImage = selectedImage || allImages[0];
+    const activeIndex = allImages.indexOf(activeImage);
+
+    const nextImage = () => {
+        const newIndex = activeIndex < allImages.length - 1 ? activeIndex + 1 : 0;
+        setSelectedImage(allImages[newIndex]);
+    };
+
+    const prevImage = () => {
+        const newIndex = activeIndex > 0 ? activeIndex - 1 : allImages.length - 1;
+        setSelectedImage(allImages[newIndex]);
+    };
 
     return (
         <div className="min-h-screen bg-background text-foreground">
@@ -59,7 +78,7 @@ export default function ProjectDetailsPage() {
                             />
                             
                             {/* Main Contain Image */}
-                            <div className="relative flex-1 flex items-center justify-center p-4 lg:p-12 z-10 min-h-0">
+                            <div className="relative flex-1 flex items-center justify-center p-4 lg:p-12 z-10 min-h-0 w-full group">
                                 <motion.img
                                     key={activeImage}
                                     initial={{ opacity: 0, scale: 0.95 }}
@@ -69,11 +88,31 @@ export default function ProjectDetailsPage() {
                                     alt={project.title}
                                     className="max-w-full max-h-full object-contain drop-shadow-2xl"
                                 />
+
+                                {/* Carousel Controls */}
+                                {allImages.length > 1 && (
+                                    <>
+                                        <button 
+                                            onClick={(e) => { e.stopPropagation(); prevImage(); }}
+                                            className="absolute left-2 lg:left-6 top-1/2 -translate-y-1/2 p-3 bg-black/40 hover:bg-black/80 backdrop-blur-md border border-white/10 rounded-full text-white/80 hover:text-white transition-all transform hover:scale-110 opacity-0 group-hover:opacity-100 z-20"
+                                            aria-label="Anterior"
+                                        >
+                                            <ChevronLeft className="w-6 h-6 lg:w-8 lg:h-8" />
+                                        </button>
+                                        <button 
+                                            onClick={(e) => { e.stopPropagation(); nextImage(); }}
+                                            className="absolute right-2 lg:right-6 top-1/2 -translate-y-1/2 p-3 bg-black/40 hover:bg-black/80 backdrop-blur-md border border-white/10 rounded-full text-white/80 hover:text-white transition-all transform hover:scale-110 opacity-0 group-hover:opacity-100 z-20"
+                                            aria-label="Siguiente"
+                                        >
+                                            <ChevronRight className="w-6 h-6 lg:w-8 lg:h-8" />
+                                        </button>
+                                    </>
+                                )}
                                 
                                 {/* Expand Button */}
                                 <button 
                                     onClick={() => setIsLightboxOpen(true)}
-                                    className="absolute top-4 right-4 lg:top-8 lg:right-8 p-3 bg-black/50 hover:bg-black/70 backdrop-blur-md rounded-full text-white transition-all transform hover:scale-105"
+                                    className="absolute top-4 right-4 lg:top-8 lg:right-8 p-3 bg-black/50 hover:bg-black/70 backdrop-blur-md border border-white/10 rounded-full text-white transition-all transform hover:scale-105 opacity-0 group-hover:opacity-100 z-20"
                                     aria-label="Ver imagen completa"
                                 >
                                     <Maximize2 className="w-5 h-5" />
@@ -316,6 +355,24 @@ export default function ProjectDetailsPage() {
                             alt="Vista Completa"
                             className="max-w-full max-h-full object-contain drop-shadow-2xl"
                         />
+
+                        {/* Fullscreen Carousel Controls */}
+                        {allImages.length > 1 && (
+                            <>
+                                <button 
+                                    onClick={(e) => { e.stopPropagation(); prevImage(); }}
+                                    className="absolute left-4 lg:left-10 top-1/2 -translate-y-1/2 p-4 bg-white/5 hover:bg-white/10 rounded-full text-white transition-all z-50"
+                                >
+                                    <ChevronLeft className="w-8 h-8" />
+                                </button>
+                                <button 
+                                    onClick={(e) => { e.stopPropagation(); nextImage(); }}
+                                    className="absolute right-4 lg:right-10 top-1/2 -translate-y-1/2 p-4 bg-white/5 hover:bg-white/10 rounded-full text-white transition-all z-50"
+                                >
+                                    <ChevronRight className="w-8 h-8" />
+                                </button>
+                            </>
+                        )}
                         
                         {/* Thumbnails Modal Footer */}
                         {allImages.length > 1 && (
