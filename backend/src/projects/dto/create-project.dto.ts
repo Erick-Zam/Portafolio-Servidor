@@ -59,13 +59,13 @@ export class CreateProjectDto {
 
     @IsString()
     @IsOptional()
-    demoUrl: string;
+    demoUrl?: string;
 
     @IsString()
     @IsOptional()
-    repoUrl: string;
+    repoUrl?: string;
 
     @IsString()
     @IsOptional()
-    directoryStructure: string;
+    directoryStructure?: string;
 }
