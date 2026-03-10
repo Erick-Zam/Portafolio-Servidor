@@ -175,6 +175,13 @@ export default function ProjectDetailsPage() {
                                                 )}
                                             </div>
                                         )
+                                    } else if (typeof value === 'string') {
+                                        return (
+                                            <div key={key} className="border-l-2 border-primary/20 pl-6 py-2">
+                                                <h4 className="text-lg font-semibold capitalize mb-2">{key}</h4>
+                                                <p className="text-muted-foreground text-sm mb-3">{value}</p>
+                                            </div>
+                                        )
                                     }
                                     return null;
                                 })}
@@ -196,6 +203,20 @@ export default function ProjectDetailsPage() {
                                     ))}
                                 </div>
                             )}
+                        </section>
+                    )}
+
+                    {/* Directory Structure */}
+                    {project.directoryStructure && (
+                        <section className="space-y-6">
+                            <h3 className="text-lg font-bold mb-6 flex items-center gap-2 uppercase tracking-widest text-muted-foreground text-xs">
+                                <Terminal className="w-4 h-4" /> Estructura de Directorios
+                            </h3>
+                            <div className="bg-[#1e1e1e] rounded-xl border border-white/10 p-5 overflow-x-auto">
+                                <pre className="text-[13px] leading-relaxed font-mono text-gray-300">
+                                    <code>{project.directoryStructure}</code>
+                                </pre>
+                            </div>
                         </section>
                     )}
 

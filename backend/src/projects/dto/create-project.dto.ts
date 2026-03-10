@@ -64,4 +64,8 @@ export class CreateProjectDto {
     @IsString()
     @IsOptional()
     repoUrl: string;
+
+    @IsString()
+    @IsOptional()
+    directoryStructure: string;
 }

@@ -64,6 +64,9 @@ export class Project {
 
     @Prop()
     repoUrl: string;
+
+    @Prop()
+    directoryStructure: string;
 }
 
 export const ProjectSchema = SchemaFactory.createForClass(Project);
