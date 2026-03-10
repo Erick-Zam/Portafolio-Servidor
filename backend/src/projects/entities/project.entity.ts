@@ -58,6 +58,12 @@ export class Project {
 
     @Prop({ type: Object })
     algorithm: any;
+
+    @Prop()
+    demoUrl: string;
+
+    @Prop()
+    repoUrl: string;
 }
 
 export const ProjectSchema = SchemaFactory.createForClass(Project);

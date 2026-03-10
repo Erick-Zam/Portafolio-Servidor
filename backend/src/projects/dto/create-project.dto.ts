@@ -56,4 +56,12 @@ export class CreateProjectDto {
 
     @IsOptional()
     algorithm: any;
+
+    @IsString()
+    @IsOptional()
+    demoUrl: string;
+
+    @IsString()
+    @IsOptional()
+    repoUrl: string;
 }

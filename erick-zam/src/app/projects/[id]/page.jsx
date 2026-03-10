@@ -90,12 +90,26 @@ export default function ProjectDetailsPage() {
                         </p>
 
                         <div className="flex flex-wrap gap-3">
-                            <button className="px-6 py-2.5 bg-primary text-primary-foreground rounded-lg font-medium hover:opacity-90 transition-opacity flex items-center gap-2">
-                                Ver Demo <Globe className="w-4 h-4" />
-                            </button>
-                            <button className="px-6 py-2.5 border bg-background hover:bg-muted rounded-lg font-medium transition-colors flex items-center gap-2">
-                                Código <Github className="w-4 h-4" />
-                            </button>
+                            {project.demoUrl && (
+                                <a 
+                                    href={project.demoUrl} 
+                                    target="_blank" 
+                                    rel="noopener noreferrer"
+                                    className="px-6 py-2.5 bg-primary text-primary-foreground rounded-lg font-medium hover:opacity-90 transition-opacity flex items-center gap-2"
+                                >
+                                    Ver Demo <Globe className="w-4 h-4" />
+                                </a>
+                            )}
+                            {project.repoUrl && (
+                                <a 
+                                    href={project.repoUrl} 
+                                    target="_blank" 
+                                    rel="noopener noreferrer"
+                                    className="px-6 py-2.5 border bg-background hover:bg-muted rounded-lg font-medium transition-colors flex items-center gap-2"
+                                >
+                                    Código <Github className="w-4 h-4" />
+                                </a>
+                            )}
                         </div>
                     </div>
 
