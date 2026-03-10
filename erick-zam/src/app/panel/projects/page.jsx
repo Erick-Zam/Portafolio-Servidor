@@ -222,6 +222,31 @@ export default function ProjectsPanel() {
         }
     }
 
+    // Remove a single gallery image and persist to DB
+    const removeGalleryImage = async (imgUrl, idx) => {
+        if (!editId) {
+            // Creating new project - just remove from local state
+            setGalleryPreviews(galleryPreviews.filter((_, i) => i !== idx));
+            setGalleryFiles(galleryFiles.filter((_, i) => i !== idx));
+            return;
+        }
+        try {
+            const token = Cookies.get('token');
+            // Only include real DB URLs (not blob: temp previews) in the PATCH
+            const newGallery = galleryPreviews
+                .filter((url) => url !== imgUrl)
+                .filter((url) => !url.startsWith('blob:'));
+            await axios.patch(`${API_URL}/${editId}`, { gallery: newGallery }, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            setGalleryPreviews(galleryPreviews.filter((_, i) => i !== idx));
+            setGalleryFiles(galleryFiles.filter((_, i) => i !== idx));
+            Swal.fire({ title: 'Imagen eliminada', icon: 'success', timer: 1000, showConfirmButton: false, background: '#09090b', color: '#fff' });
+        } catch (error) {
+            Swal.fire({ title: 'Error', text: 'No se pudo eliminar la imagen', icon: 'error', background: '#09090b', color: '#fff' });
+        }
+    };
+
     return (
         <div className="space-y-8 max-w-7xl mx-auto pb-20">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b pb-4 gap-4">
@@ -576,13 +601,11 @@ export default function ProjectsPanel() {
                                                 {galleryPreviews.map((src, idx) => (
                                                     <div key={idx} className="aspect-square rounded-lg border bg-background relative group overflow-hidden shadow-sm">
                                                         <img src={src} alt="" className="w-full h-full object-cover" />
+                                                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors" />
                                                         <button
                                                             type="button"
-                                                            onClick={() => {
-                                                                setGalleryPreviews(galleryPreviews.filter((_, i) => i !== idx));
-                                                                setGalleryFiles(galleryFiles.filter((_, i) => i !== idx));
-                                                            }}
-                                                            className="absolute top-1 right-1 bg-red-500 text-white p-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity"
+                                                            onClick={() => removeGalleryImage(src, idx)}
+                                                            className="absolute bottom-1 left-1/2 -translate-x-1/2 bg-red-500 hover:bg-red-600 text-white p-1.5 rounded-md opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 text-[10px] font-bold"
                                                         >
                                                             <Trash2 className="w-3 h-3" />
                                                         </button>

@@ -89,48 +89,57 @@ export default function ProjectDetailsPage() {
                                     className="max-w-full max-h-full object-contain drop-shadow-2xl"
                                 />
 
-                                {/* Carousel Controls */}
+                                {/* Carousel Controls - always visible */}
                                 {allImages.length > 1 && (
                                     <>
                                         <button 
                                             onClick={(e) => { e.stopPropagation(); prevImage(); }}
-                                            className="absolute left-2 lg:left-6 top-1/2 -translate-y-1/2 p-3 bg-black/40 hover:bg-black/80 backdrop-blur-md border border-white/10 rounded-full text-white/80 hover:text-white transition-all transform hover:scale-110 opacity-0 group-hover:opacity-100 z-20"
+                                            className="absolute left-2 lg:left-4 top-1/2 -translate-y-1/2 p-2.5 bg-black/60 hover:bg-black/90 backdrop-blur-md border border-white/10 rounded-full text-white transition-all transform hover:scale-110 z-20"
                                             aria-label="Anterior"
                                         >
-                                            <ChevronLeft className="w-6 h-6 lg:w-8 lg:h-8" />
+                                            <ChevronLeft className="w-5 h-5 lg:w-6 lg:h-6" />
                                         </button>
                                         <button 
                                             onClick={(e) => { e.stopPropagation(); nextImage(); }}
-                                            className="absolute right-2 lg:right-6 top-1/2 -translate-y-1/2 p-3 bg-black/40 hover:bg-black/80 backdrop-blur-md border border-white/10 rounded-full text-white/80 hover:text-white transition-all transform hover:scale-110 opacity-0 group-hover:opacity-100 z-20"
+                                            className="absolute right-2 lg:right-4 top-1/2 -translate-y-1/2 p-2.5 bg-black/60 hover:bg-black/90 backdrop-blur-md border border-white/10 rounded-full text-white transition-all transform hover:scale-110 z-20"
                                             aria-label="Siguiente"
                                         >
-                                            <ChevronRight className="w-6 h-6 lg:w-8 lg:h-8" />
+                                            <ChevronRight className="w-5 h-5 lg:w-6 lg:h-6" />
                                         </button>
                                     </>
+                                )}
+                                
+                                {/* Image counter */}
+                                {allImages.length > 1 && (
+                                    <div className="absolute top-4 left-4 px-3 py-1 bg-black/60 backdrop-blur-md rounded-full text-white text-xs font-mono z-20">
+                                        {activeIndex + 1} / {allImages.length}
+                                    </div>
                                 )}
                                 
                                 {/* Expand Button */}
                                 <button 
                                     onClick={() => setIsLightboxOpen(true)}
-                                    className="absolute top-4 right-4 lg:top-8 lg:right-8 p-3 bg-black/50 hover:bg-black/70 backdrop-blur-md border border-white/10 rounded-full text-white transition-all transform hover:scale-105 opacity-0 group-hover:opacity-100 z-20"
+                                    className="absolute top-4 right-4 p-2.5 bg-black/50 hover:bg-black/70 backdrop-blur-md border border-white/10 rounded-full text-white transition-all transform hover:scale-105 z-20"
                                     aria-label="Ver imagen completa"
                                 >
-                                    <Maximize2 className="w-5 h-5" />
+                                    <Maximize2 className="w-4 h-4" />
                                 </button>
                             </div>
 
-                            {/* Thumbnails Row */}
+                            {/* Thumbnails Row - clean dark strip */}
                             {allImages.length > 1 && (
                                 <div 
-                                    className="h-28 lg:h-36 bg-black/40 backdrop-blur-xl border-t border-white/10 p-4 lg:p-6 flex gap-4 overflow-x-auto items-center z-10"
+                                    className="h-24 bg-black/70 backdrop-blur-xl border-t border-white/10 px-4 flex gap-3 overflow-x-auto items-center z-10 shrink-0"
                                     style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
                                 >
                                     {allImages.map((img, idx) => (
                                         <button 
                                             key={idx}
                                             onClick={() => setSelectedImage(img)}
-                                            className={`relative shrink-0 w-16 h-16 lg:w-20 lg:h-20 rounded-md overflow-hidden border-2 transition-all ${
-                                                activeImage === img ? 'border-primary opacity-100 scale-110 shadow-lg shadow-primary/20 z-10' : 'border-transparent opacity-50 hover:opacity-100'
+                                            className={`relative shrink-0 w-14 h-14 rounded-lg overflow-hidden border-2 transition-all duration-200 ${
+                                                activeImage === img 
+                                                    ? 'border-primary opacity-100 scale-110 shadow-lg shadow-primary/30' 
+                                                    : 'border-white/20 opacity-50 hover:opacity-80 hover:border-white/50'
                                             }`}
                                         >
                                             <img src={img} alt={`Thumbnail ${idx}`} className="w-full h-full object-cover" />
@@ -145,11 +154,11 @@ export default function ProjectDetailsPage() {
                         </div>
                     )}
                     
-                    {/* Shadow Gradient overlaid towards right content */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-background pointer-events-none z-20"></div>
+                    {/* Gradient only on right edge for desktop blend — does NOT overlap thumbnails */}
+                    <div className="absolute top-0 right-0 bottom-0 w-16 bg-gradient-to-l from-background to-transparent pointer-events-none z-20 hidden lg:block"></div>
 
                     {/* Overlay Content for Mobile/Tablet */}
-                    <div className="absolute bottom-6 left-0 p-8 lg:hidden text-white z-30 pointer-events-none">
+                    <div className="absolute bottom-36 left-0 p-8 lg:hidden text-white z-30 pointer-events-none">
                         <h1 className="text-3xl font-bold mb-2 drop-shadow-lg">{project.title}</h1>
                         <p className="opacity-90 line-clamp-2 drop-shadow-md">{project.description}</p>
                     </div>
