@@ -2,8 +2,8 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, Server, Database, Code, Cpu, Terminal, Layers, Globe, Github, Calendar, Tag } from "lucide-react";
-import { motion } from "framer-motion";
+import { ArrowLeft, Server, Database, Code, Cpu, Terminal, Layers, Globe, Github, Calendar, Tag, Maximize2, X } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 
 export default function ProjectDetailsPage() {
@@ -11,6 +11,8 @@ export default function ProjectDetailsPage() {
     const router = useRouter();
     const [project, setProject] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [selectedImage, setSelectedImage] = useState(null);
+    const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 
     useEffect(() => {
         if (id) {
@@ -30,6 +32,9 @@ export default function ProjectDetailsPage() {
     if (loading) return <div className="h-screen flex items-center justify-center"><div className="w-8 h-8 border-t-2 border-primary rounded-full animate-spin"></div></div>;
     if (!project) return null;
 
+    const allImages = [project.imageUrl, ...(project.gallery || [])].filter(Boolean);
+    const activeImage = selectedImage || allImages[0];
+
     return (
         <div className="min-h-screen bg-background text-foreground">
             {/* Navigation Overlay */}
@@ -44,24 +49,70 @@ export default function ProjectDetailsPage() {
 
             <div className="grid lg:grid-cols-[45%_55%] min-h-screen">
                 {/* Left Panel - Visual & Quick Stats (Sticky) */}
-                <div className="relative h-[50vh] lg:h-screen lg:sticky lg:top-0 overflow-hidden bg-muted">
-                    {project.imageUrl ? (
-                        <img
-                            src={project.imageUrl}
-                            alt={project.title}
-                            className="absolute inset-0 w-full h-full object-cover"
-                        />
+                <div className="relative h-[60vh] lg:h-screen lg:sticky lg:top-0 overflow-hidden bg-black flex flex-col">
+                    {activeImage ? (
+                        <>
+                            {/* Blurred Background */}
+                            <div 
+                                className="absolute inset-0 bg-cover bg-center opacity-30 blur-2xl transform scale-110"
+                                style={{ backgroundImage: `url(${activeImage})` }}
+                            />
+                            
+                            {/* Main Contain Image */}
+                            <div className="relative flex-1 flex items-center justify-center p-4 lg:p-12 z-10 min-h-0">
+                                <motion.img
+                                    key={activeImage}
+                                    initial={{ opacity: 0, scale: 0.95 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    transition={{ duration: 0.3 }}
+                                    src={activeImage}
+                                    alt={project.title}
+                                    className="max-w-full max-h-full object-contain drop-shadow-2xl"
+                                />
+                                
+                                {/* Expand Button */}
+                                <button 
+                                    onClick={() => setIsLightboxOpen(true)}
+                                    className="absolute top-4 right-4 lg:top-8 lg:right-8 p-3 bg-black/50 hover:bg-black/70 backdrop-blur-md rounded-full text-white transition-all transform hover:scale-105"
+                                    aria-label="Ver imagen completa"
+                                >
+                                    <Maximize2 className="w-5 h-5" />
+                                </button>
+                            </div>
+
+                            {/* Thumbnails Row */}
+                            {allImages.length > 1 && (
+                                <div 
+                                    className="h-28 lg:h-36 bg-black/40 backdrop-blur-xl border-t border-white/10 p-4 lg:p-6 flex gap-4 overflow-x-auto items-center z-10"
+                                    style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+                                >
+                                    {allImages.map((img, idx) => (
+                                        <button 
+                                            key={idx}
+                                            onClick={() => setSelectedImage(img)}
+                                            className={`relative shrink-0 w-16 h-16 lg:w-20 lg:h-20 rounded-md overflow-hidden border-2 transition-all ${
+                                                activeImage === img ? 'border-primary opacity-100 scale-110 shadow-lg shadow-primary/20 z-10' : 'border-transparent opacity-50 hover:opacity-100'
+                                            }`}
+                                        >
+                                            <img src={img} alt={`Thumbnail ${idx}`} className="w-full h-full object-cover" />
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                        </>
                     ) : (
                         <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-gray-900 to-black">
                             <Layers className="w-24 h-24 opacity-20 text-white" />
                         </div>
                     )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-background/10"></div>
+                    
+                    {/* Shadow Gradient overlaid towards right content */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-background pointer-events-none z-20"></div>
 
                     {/* Overlay Content for Mobile/Tablet */}
-                    <div className="absolute bottom-0 left-0 p-8 lg:hidden text-white">
-                        <h1 className="text-3xl font-bold mb-2">{project.title}</h1>
-                        <p className="opacity-80 line-clamp-2">{project.description}</p>
+                    <div className="absolute bottom-6 left-0 p-8 lg:hidden text-white z-30 pointer-events-none">
+                        <h1 className="text-3xl font-bold mb-2 drop-shadow-lg">{project.title}</h1>
+                        <p className="opacity-90 line-clamp-2 drop-shadow-md">{project.description}</p>
                     </div>
                 </div>
 
@@ -240,6 +291,54 @@ export default function ProjectDetailsPage() {
                     <div className="h-20"></div> {/* Spacer */}
                 </div>
             </div>
+
+            {/* Lightbox / Fullscreen Viewer */}
+            <AnimatePresence>
+                {isLightboxOpen && activeImage && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-lg flex items-center justify-center p-4 lg:p-8"
+                    >
+                        <button 
+                            onClick={() => setIsLightboxOpen(false)}
+                            className="absolute top-6 right-6 lg:top-10 lg:right-10 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-colors z-50"
+                        >
+                            <X className="w-6 h-6" />
+                        </button>
+
+                        <motion.img
+                            initial={{ scale: 0.9 }}
+                            animate={{ scale: 1 }}
+                            exit={{ scale: 0.9 }}
+                            src={activeImage}
+                            alt="Vista Completa"
+                            className="max-w-full max-h-full object-contain drop-shadow-2xl"
+                        />
+                        
+                        {/* Thumbnails Modal Footer */}
+                        {allImages.length > 1 && (
+                            <div 
+                                className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-3 max-w-[90vw] overflow-x-auto p-4 bg-black/50 border border-white/10 rounded-2xl backdrop-blur-md"
+                                style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+                            >
+                                {allImages.map((img, idx) => (
+                                    <button 
+                                        key={idx}
+                                        onClick={() => setSelectedImage(img)}
+                                        className={`shrink-0 w-14 h-14 rounded-lg overflow-hidden border transition-all ${
+                                            activeImage === img ? 'border-primary opacity-100 scale-105' : 'border-transparent opacity-50 hover:opacity-100'
+                                        }`}
+                                    >
+                                        <img src={img} alt={`Thumb ${idx}`} className="w-full h-full object-cover" />
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     );
 }
