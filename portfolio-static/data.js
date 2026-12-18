@@ -9,7 +9,7 @@ export const PROFILE = {
   altEmail: "admin@erickvillon.dev",
   location: "Guayaquil, Ecuador",
   cvUrl: "./assets/Erick-Villon-CV.pdf",
-  profileImage: "./assets/profile.jpg",
+  profileImage: "./assets/profile.png",
   social: {
     github: "https://github.com/Erick-Zam",
     linkedin: "https://linkedin.com/in/erickvillon",

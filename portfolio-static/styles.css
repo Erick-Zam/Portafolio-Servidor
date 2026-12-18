@@ -410,13 +410,13 @@ textarea {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 18%;
-  transform: scale(1.09);
+  object-position: center 28%;
+  transform: scale(1);
   transition: transform 0.5s ease;
 }
 
 .avatar-frame:hover .avatar-img {
-  transform: scale(1.13);
+  transform: scale(1.05);
 }
 
 .exp-badge {
