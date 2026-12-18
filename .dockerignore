@@ -1,0 +1,8 @@
+# Ignora todo el monorepo para que el build de Docker sea instantáneo
+*
+
+# Incluye únicamente el portafolio estático y la configuración de Nginx
+!portfolio-static/
+!portfolio-static/**
+!nginx/
+!nginx/nginx.conf.template

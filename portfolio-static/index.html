@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Erick Villón — Full Stack, Mobile &amp; IoT Developer</title>
+  <meta name="description" content="Portafolio profesional de Erick Villón Muñiz: Full Stack Developer e Ingeniero en Ciencias de la Computación en Guayaquil. Desarrollo web, móvil, DevOps e IoT." />
+  <meta name="theme-color" content="#030a05" />
+  <link rel="icon" href="./assets/favicon.ico" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("portfolio-theme");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var theme = saved || (prefersDark ? "dark" : "light");
+        document.documentElement.dataset.theme = theme;
+      } catch (e) {
+        document.documentElement.dataset.theme = "dark";
+      }
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#inicio">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Erick Villon</span>
+      </a>
+
+      <nav class="nav" aria-label="Navegación principal">
+        <div class="nav-links">
+          <a href="#skills">Stack</a>
+          <a href="#projects">Proyectos</a>
+          <a href="#trayectoria">Trayectoria</a>
+          <a href="#contact">Contacto</a>
+        </div>
+
+        <button id="theme-toggle" class="icon-btn theme-btn" type="button" aria-label="Cambiar tema claro u oscuro" title="Cambiar tema">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="inicio">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="status-pill">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span id="hero-status">Disponible para proyectos</span>
+          </span>
+
+          <h1 class="hero-title">
+            LLEVA TUS<br />
+            IDEAS A LA<br />
+            <span class="accent-underline">REALIDAD.</span>
+          </h1>
+
+          <p class="hero-role" id="hero-role">Full Stack Developer · Ingeniero en Ciencias de la Computación</p>
+          <p class="hero-desc" id="hero-tagline">
+            Desarrollo aplicaciones web y móviles, APIs escalables, infraestructura Linux/Docker y sistemas IoT con enfoque práctico y código limpio.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#contact">
+              <span>Contáctame</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
+            </a>
+            <a class="btn btn-outline" id="cv-link" href="./assets/Erick-Villon-CV.pdf" target="_blank" rel="noopener noreferrer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Descargar CV</span>
+            </a>
+          </div>
+
+          <div class="social-row">
+            <a class="social-chip" id="link-github" href="https://github.com/Erick-Zam" target="_blank" rel="noopener noreferrer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"></path>
+              </svg>
+              <span>GitHub</span>
+            </a>
+            <a class="social-chip" id="link-linkedin" href="https://linkedin.com/in/erickvillon" target="_blank" rel="noopener noreferrer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z"></path>
+              </svg>
+              <span>LinkedIn</span>
+            </a>
+            <a class="social-chip" id="link-email" href="mailto:erick997261@gmail.com">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              </svg>
+              <span>Email</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="avatar-frame">
+            <div class="avatar-glow" aria-hidden="true"></div>
+            <div class="avatar-ring" aria-hidden="true"></div>
+            <div class="avatar-mask">
+              <img
+                class="avatar-img"
+                src="./assets/profile.jpg"
+                alt="Retrato de Erick Villón Muñiz"
+                width="340"
+                height="340"
+                fetchpriority="high"
+              />
+            </div>
+            <div class="exp-badge">
+              <strong id="hero-exp">3+</strong>
+              <span>Años Exp.</span>
+            </div>
+            <div class="role-badge">
+              <span class="role-badge-dot" aria-hidden="true"></span>
+              <span>Full Stack · Guayaquil, EC</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="stats-strip" aria-label="Resumen de métricas profesionales">
+      <div class="container stats-grid" id="stats-grid"></div>
+    </section>
+
+    <!-- Skills -->
+    <section id="skills" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Ecosistema técnico</span>
+            <h2 class="section-title">Stack &amp; Herramientas</h2>
+            <p class="section-subtitle">
+              Tecnologías con las que construyo aplicaciones web y móviles, APIs, entornos Docker e integraciones IoT.
+            </p>
+          </div>
+        </div>
+
+        <div class="tabs" id="skill-tabs" role="tablist" aria-label="Categorías de tecnologías"></div>
+        <div class="skills-panel" role="tabpanel" id="skills-panel">
+          <div class="skills-grid" id="skills-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Projects -->
+    <section id="projects" class="section section-muted">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Trabajo reciente</span>
+            <h2 class="section-title">Proyectos Destacados</h2>
+            <p class="section-subtitle">
+              Selección de proyectos web, móviles, IA e IoT desarrollados con enfoque práctico y código limpio.
+            </p>
+          </div>
+
+          <div class="project-controls">
+            <div class="search-box">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+              <label class="sr-only" for="project-search">Buscar proyectos</label>
+              <input id="project-search" type="search" placeholder="Buscar por nombre o tecnología..." autocomplete="off" />
+            </div>
+
+            <div class="view-toggle" role="group" aria-label="Modo de vista">
+              <button type="button" id="view-grid" aria-pressed="true" title="Vista en cuadrícula">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect width="7" height="7" x="3" y="3" rx="1"></rect>
+                  <rect width="7" height="7" x="14" y="3" rx="1"></rect>
+                  <rect width="7" height="7" x="14" y="14" rx="1"></rect>
+                  <rect width="7" height="7" x="3" y="14" rx="1"></rect>
+                </svg>
+                <span>Grid</span>
+              </button>
+              <button type="button" id="view-list" aria-pressed="false" title="Vista en lista">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <line x1="8" y1="6" x2="21" y2="6"></line>
+                  <line x1="8" y1="12" x2="21" y2="12"></line>
+                  <line x1="8" y1="18" x2="21" y2="18"></line>
+                  <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                  <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                  <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                </svg>
+                <span>Lista</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-pills" id="project-filters" role="group" aria-label="Filtrar proyectos por categoría"></div>
+        <div class="projects-grid" id="projects-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Experience & Education -->
+    <section id="trayectoria" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Trayectoria</span>
+            <h2 class="section-title">Experiencia &amp; Formación</h2>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <h3 class="timeline-heading">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="20" height="14" x="2" y="7" rx="2"></rect>
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+              </svg>
+              <span>Experiencia</span>
+            </h3>
+            <div class="timeline" id="experience-list"></div>
+          </div>
+          <div>
+            <h3 class="timeline-heading">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+              </svg>
+              <span>Educación &amp; Certificaciones</span>
+            </h3>
+            <div class="timeline" id="education-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="section section-muted">
+      <div class="container contact-grid">
+        <div>
+          <span class="eyebrow">Contacto directo</span>
+          <h2 class="section-title">Hablemos de tu proyecto.</h2>
+          <p class="section-subtitle">
+            ¿Tienes una idea en mente o buscas apoyo en desarrollo Full Stack, móvil, DevOps o IoT? Escríbeme directamente.
+          </p>
+
+          <div class="contact-info-list">
+            <div class="contact-item">
+              <div class="contact-item-meta">
+                <span class="contact-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                  </svg>
+                </span>
+                <div>
+                  <small>Correo principal</small>
+                  <strong id="contact-email">erick997261@gmail.com</strong>
+                </div>
+              </div>
+              <button type="button" id="copy-email-btn" class="btn btn-outline">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="14" height="14" x="8" y="8" rx="2"></rect>
+                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                </svg>
+                <span>Copiar</span>
+              </button>
+            </div>
+            <div class="contact-item">
+              <div class="contact-item-meta">
+                <span class="contact-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                  </svg>
+                </span>
+                <div>
+                  <small>Ubicación</small>
+                  <strong id="contact-location">Guayaquil, Ecuador</strong>
+                </div>
+              </div>
+              <a class="btn btn-outline" href="./assets/Erick-Villon-CV.pdf" target="_blank" rel="noopener noreferrer">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+                <span>Ver CV</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-card">
+          <form id="contact-form" class="form-grid">
+            <div class="field">
+              <label for="contact-name">Nombre</label>
+              <input id="contact-name" name="name" type="text" placeholder="Tu nombre" required autocomplete="name" />
+            </div>
+            <div class="field">
+              <label for="contact-from">Tu correo</label>
+              <input id="contact-from" name="email" type="email" placeholder="tu@correo.com" required autocomplete="email" />
+            </div>
+            <div class="field">
+              <label for="contact-message">Mensaje</label>
+              <textarea id="contact-message" name="message" placeholder="Cuéntame sobre el proyecto..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m22 2-7 20-4-9-9-4Z"></path>
+                <path d="M22 2 11 13"></path>
+              </svg>
+              <span>Abrir en tu cliente de correo</span>
+            </button>
+            <p class="form-note">100% estático y sin rastreadores: el botón abre un borrador listo en tu aplicación de correo.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <strong>Erick Villón Muñiz</strong>
+      <span>&copy; <span id="current-year"></span> Erick Villón. Sin telemetría ni cookies de rastreo.</span>
+      <div class="social-row" style="margin-top: 0;">
+        <a class="social-chip" href="https://github.com/Erick-Zam" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="social-chip" href="https://linkedin.com/in/erickvillon" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Project detail native dialog -->
+  <dialog id="project-dialog" class="project-dialog" closedby="any" aria-labelledby="dialog-title">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <div>
+          <div style="display:flex; gap:0.6rem; align-items:center; margin-bottom:0.45rem;">
+            <span class="category-tag" id="dialog-category"></span>
+            <span class="year-tag" id="dialog-year"></span>
+          </div>
+          <h2 id="dialog-title" style="margin:0; font-size:1.45rem; font-weight:900;"></h2>
+        </div>
+        <button id="dialog-close" class="icon-btn" type="button" aria-label="Cerrar detalle">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="dialog-body" id="dialog-body"></div>
+      <div class="dialog-footer" id="dialog-footer"></div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
